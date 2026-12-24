@@ -1,0 +1,89 @@
+import * as duckdb from 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm';
+
+const $ = (s) => document.querySelector(s);
+const fmt = new Intl.NumberFormat('ko-KR');
+const won = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
+let summary, db, conn, pageOffset = 0, currentSql = '', results = [];
+const color = ['#0a695d','#c5df72','#e88852','#537c99','#8ca79b','#d7b5a2','#273b38','#b7c6d2','#abbf50','#795e87'];
+
+function shortWon(value) {
+  const v = Number(value || 0);
+  if (Math.abs(v) >= 1e12) return (v / 1e12).toFixed(2) + '조';
+  if (Math.abs(v) >= 1e8) return (v / 1e8).toFixed(0) + '억';
+  return fmt.format(Math.round(v));
+}
+function setMetric() {
+  $('#metric-rows').textContent = fmt.format(summary.rows) + '건';
+  $('#metric-amount').textContent = (summary.years.reduce((a, d) => a + d.amount, 0) / 1e12).toFixed(2) + '조 원';
+  $('#cutoff').textContent = `자료 기준 ${summary.source_cutoff}`;
+  $('#build-date').textContent = `데이터 변환 ${summary.built_at.slice(0,10)}`;
+}
+function optionBase() { return {animationDuration:650, textStyle:{fontFamily:"'Noto Sans KR', sans-serif",color:'#52615d'}, tooltip:{trigger:'item',backgroundColor:'#14211f',borderWidth:0,textStyle:{color:'#fff',fontSize:11},formatter:p=>`${p.name}<br><b>${shortWon(p.value)}원</b>${p.percent!=null?` · ${p.percent}%`:''}`}}; }
+function line(el, labels, values, unit='조 원') { echarts.init(el).setOption({...optionBase(),grid:{left:42,right:16,top:18,bottom:27},xAxis:{type:'category',data:labels,axisLine:{lineStyle:{color:'#cbd5ce'}},axisTick:{show:false},axisLabel:{fontSize:10}},yAxis:{type:'value',axisLabel:{fontSize:9,formatter:v=>v+unit},splitLine:{lineStyle:{color:'#edf1ed'}}},series:[{type:'line',data:values,smooth:.32,symbolSize:7,lineStyle:{width:3,color:color[0]},itemStyle:{color:color[0]},areaStyle:{color:'rgba(10,105,93,.08)'}}]}); }
+function bar(el, data, horizontal=true, type='bar') { const d=[...data].reverse(); const isScatter=type==='scatter'; const series={type,data:isScatter?d.map((x,i)=>[i+1,x.amount,x.name]):d.map(x=>x.amount),itemStyle:{color:p=>isScatter?color[0]:color[p.dataIndex%color.length],borderRadius:horizontal?[0,3,3,0]:0},barMaxWidth:15};if(isScatter)series.symbolSize=9; echarts.init(el).setOption({...optionBase(),grid:{left:horizontal?82:32,right:15,top:12,bottom:horizontal?16:36},xAxis:horizontal?{type:'value',axisLabel:{fontSize:9,formatter:v=>shortWon(v)},splitLine:{lineStyle:{color:'#edf1ed'}}}:{type:'category',data:d.map(x=>x.name),axisLabel:{fontSize:9,rotate:25},axisTick:{show:false},axisLine:{lineStyle:{color:'#cbd5ce'}}},yAxis:horizontal?{type:'category',data:d.map(x=>x.name),axisLabel:{fontSize:9,overflow:'truncate',width:76},axisTick:{show:false},axisLine:{show:false}}:{type:'value',axisLabel:{fontSize:9,formatter:v=>shortWon(v)},splitLine:{lineStyle:{color:'#edf1ed'}}},series:[series]}); }
+function pie(el, data, radius=['42%','68%'], type='pie') { echarts.init(el).setOption({...optionBase(),legend:{bottom:0,type:'scroll',textStyle:{fontSize:9},itemWidth:8,itemHeight:8},series:[{type,data:data.map((d,i)=>({...d,itemStyle:{color:color[i%color.length]}})),radius,center:['50%','44%'],label:{show:false},emphasis:{label:{show:true,fontSize:11,fontWeight:600}}}]}); }
+function charts() {
+  const ys=summary.years;
+  line($('#year-chart'),ys.map(x=>x.year),ys.map(x=>+(x.amount/1e12).toFixed(3)));
+  echarts.init($('#type-chart')).setOption({...optionBase(),legend:{bottom:0,type:'scroll',textStyle:{fontSize:9},itemWidth:8,itemHeight:8},series:[{type:'pie',radius:['45%','72%'],center:['50%','44%'],data:summary.by_agency_type.map((d,i)=>({...d,name:d.name,value:d.amount,itemStyle:{color:color[i%color.length]}})),label:{show:false}}]});
+  echarts.init($('#media-chart')).setOption({...optionBase(),series:[{type:'treemap',data:summary.by_media_type.map((d,i)=>({...d,value:d.amount,itemStyle:{color:color[i%color.length]}})),breadcrumb:{show:false},label:{show:true,fontSize:10,formatter:'{b}'},upperLabel:{show:false},itemStyle:{borderColor:'#fff',borderWidth:2,gapWidth:2}}]});
+  bar($('#agency-chart'),summary.top_agencies.slice(0,10));
+  bar($('#outlet-chart'),summary.top_outlets.slice(0,10));
+  const growth=ys.map((x,i)=>i?+((x.amount/ys[i-1].amount-1)*100).toFixed(1):null);
+  echarts.init($('#growth-chart')).setOption({...optionBase(),grid:{left:38,right:14,top:18,bottom:27},xAxis:{type:'category',data:ys.slice(1).map(x=>x.year),axisLabel:{fontSize:9},axisTick:{show:false}},yAxis:{type:'value',axisLabel:{fontSize:9,formatter:v=>v+'%'},splitLine:{lineStyle:{color:'#edf1ed'}}},series:[{type:'bar',data:growth.slice(1),barWidth:18,itemStyle:{color:p=>p.value>=0?color[0]:color[2],borderRadius:[3,3,0,0]},label:{show:true,position:'top',fontSize:9,formatter:'{c}%'}}]});
+  const scatter=summary.top_agencies.slice(0,10);echarts.init($('#scatter-chart')).setOption({...optionBase(),grid:{left:43,right:14,top:15,bottom:28},xAxis:{type:'value',name:'순위',min:1,max:scatter.length,axisLabel:{fontSize:9},splitLine:{show:false}},yAxis:{type:'value',axisLabel:{fontSize:9,formatter:v=>shortWon(v)},splitLine:{lineStyle:{color:'#edf1ed'}}},tooltip:{...optionBase().tooltip,formatter:p=>`${escapeHtml(scatter[p.dataIndex]?.name||'')}<br><b>${shortWon(p.value[1])}원</b>`},series:[{type:'scatter',symbolSize:11,data:scatter.map((x,i)=>[i+1,x.amount]),itemStyle:{color:color[0]}}]});
+  const top=summary.by_agency_type.slice(0,7); pie($('#share-chart'),top.map(x=>({name:x.name,value:x.amount})),['18%','67%']);
+}
+function populateFilters() {
+  for (const y of summary.years) $('#year-filter').insertAdjacentHTML('beforeend',`<option value="${y.year}">${y.year}년</option>`);
+  for (const [sel, data] of [['#type-filter',summary.by_agency_type],['#media-filter',summary.by_media_type]]) for (const d of data) if (d.name) $(sel).insertAdjacentHTML('beforeend',`<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`);
+  const words=[...new Set([...summary.top_agencies,...summary.top_outlets].map(x=>x.name).filter(Boolean))].slice(0,100);
+  $('#suggestions').innerHTML=words.map(x=>`<option value="${escapeHtml(x)}">`).join('');
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function openDb() {
+  if (conn) return;
+  $('#result-status').textContent='브라우저에서 분석 엔진을 준비하고 있습니다…';
+  const bundles=duckdb.getJsDelivrBundles(); const bundle=await duckdb.selectBundle(bundles);
+  const workerUrl=URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`],{type:'text/javascript'}));
+  const worker=new Worker(workerUrl); db=new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(),worker);
+  await db.instantiate(bundle.mainModule,bundle.pthreadWorker); conn=await db.connect();
+  const files=summary.years.map(x=>`'${new URL(`data/${x.file}`,location.href).href.replaceAll("'","''")}'`).join(',');
+  await conn.query(`CREATE VIEW ads AS SELECT * FROM read_parquet([${files}]);`);
+}
+function quote(s) { return `'${String(s).replaceAll("'","''")}'`; }
+function whereFromFilters() {
+  const clauses=[]; const y=$('#year-filter').value, t=$('#type-filter').value, m=$('#media-filter').value, q=$('#search-text').value.trim();
+  if(y)clauses.push(`data_year=${Number(y)}`); if(t)clauses.push(`"기관분류"=${quote(t)}`); if(m)clauses.push(`"매체구분"=${quote(m)}`);
+  if(q){const z=quote('%'+q+'%');clauses.push(`("기관명" ILIKE ${z} OR "매체명" ILIKE ${z} OR "광고명" ILIKE ${z})`)}
+  return clauses.length?' WHERE '+clauses.join(' AND '):'';
+}
+async function runSearch() {
+  $('#search-button').disabled=true; $('#result-status').textContent='선택한 조건으로 원자료를 검색하고 있습니다…';
+  try { await openDb(); pageOffset=0; currentSql=`SELECT data_year AS "연도", source_row AS "원본 행", "기관분류", "기관명", "매체구분", "매체명", "광고명", "광고료", "수수료", "총계(VAT포함)", "광고시작일", "광고종료일" FROM ads${whereFromFilters()} ORDER BY data_year, source_row`; await showRows(); }
+  catch(e){$('#result-status').textContent='자료 검색을 시작하지 못했습니다: '+e.message+' · SQL 직접 조회에서 오류를 확인할 수 있습니다.'}
+  finally{$('#search-button').disabled=false}
+}
+async function runSql() {
+  const sql=$('#sql-input').value.trim(); if(!/^select\b/i.test(sql)||/;\s*\S/.test(sql)||/\b(insert|update|delete|drop|alter|copy|attach|install|load|create|export|import)\b/i.test(sql)){ $('#result-status').textContent='SELECT 문 하나만 실행할 수 있습니다.';return; }
+  $('#run-sql').disabled=true; $('#result-status').textContent='전체 자료를 브라우저에서 조회하고 있습니다…';
+  try { await openDb(); currentSql=`SELECT * FROM (${sql.replace(/;\s*$/,'')}) AS query_result LIMIT 500`; pageOffset=0; await showRows(true); }
+  catch(e){$('#result-status').textContent='쿼리 오류: '+e.message}
+  finally{$('#run-sql').disabled=false}
+}
+async function showRows(sqlMode=false) {
+  const query=sqlMode?currentSql:`${currentSql} LIMIT 100 OFFSET ${pageOffset}`;
+  const result=await conn.query(query); results=result.toArray().map(r=>r.toJSON());
+  const head=$('#results thead'), body=$('#results tbody');
+  if(!results.length){head.innerHTML='';body.innerHTML='<tr><td>조건에 맞는 자료가 없습니다.</td></tr>';$('#result-status').textContent='검색이 끝났습니다.';$('#result-count').textContent='0건';return;}
+  const columns=result.schema.fields.map(f=>f.name); head.innerHTML='<tr>'+columns.map(c=>`<th>${escapeHtml(c)}</th>`).join('')+'</tr>';
+  body.innerHTML=results.map(row=>'<tr>'+columns.map(c=>{const v=row[c];const numeric=typeof v==='number'&&/금액|광고료|수수료|총계|집행액|건수/.test(c);return `<td class="${numeric?'num':''}">${numeric?fmt.format(v):escapeHtml(v??'')}</td>`}).join('')+'</tr>').join('');
+  $('#result-status').textContent=`${sqlMode?'SQL':'검색'} 완료 · 브라우저에서 원자료를 조회했습니다.`; $('#result-count').textContent=`표시 ${fmt.format(results.length)}건`; $('#more-results').classList.toggle('hidden',sqlMode||results.length<100);
+}
+
+$('#search-button').addEventListener('click',runSearch); $('#search-text').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});
+$('#sql-toggle').addEventListener('click',()=>{const panel=$('#sql-panel');panel.classList.toggle('hidden');$('#sql-toggle').textContent=panel.classList.contains('hidden')?'SQL 열기':'SQL 닫기'});
+$('#run-sql').addEventListener('click',runSql); $('#more-results').addEventListener('click',()=>{pageOffset+=100;showRows()});
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>$('#sql-input').value=b.dataset.query));
+window.addEventListener('resize',()=>echarts.getInstanceByDom&&document.querySelectorAll('.chart').forEach(el=>echarts.getInstanceByDom(el)?.resize()));
+fetch('./data/summary.json').then(r=>{if(!r.ok)throw new Error('summary.json');return r.json()}).then(d=>{summary=d;setMetric();populateFilters();charts()}).catch(()=>{ $('#metric-rows').textContent='자료 준비 중';$('#metric-amount').textContent='자료 준비 중';$('#result-status').textContent='요약 자료를 불러오지 못했습니다.' });

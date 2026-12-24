@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Keep private source workbooks out of the public repository.
+source-data/
+*.xlsx
+*.xls
