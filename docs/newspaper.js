@@ -38,7 +38,7 @@ function renderOverview(){
 }
 const sortFields=[['name','신문명'],['before','이전 연평균'],['transition','2021'],['after','이후 연평균'],['delta','증감액'],['change','증감률'],['count','이후 연평균 건수'],['avg','이후 건당 광고료']];
 function getListing(){
- const q=$('#outlet-search').value.trim().toLowerCase(),scope=$('#outlet-scope').value,major=data.major.slice(0,12),econ=data.major.slice(12),abc=major.slice(0,3);
+ const q=$('#outlet-search').value.trim().toLowerCase(),scope=$('#outlet-scope').value,major=data.major.slice(0,12),econ=data.major.slice(12),abc=data.abc_members;
  const matches=r=>(!q||r[0].toLowerCase().includes(q)||Object.entries(data.aliases).some(([alias,dest])=>dest===r[0]&&alias.toLowerCase().includes(q)))&&(scope==='all'||(scope==='major'&&major.includes(r[0]))||(scope==='econ'&&econ.includes(r[0]))||(scope==='abc'&&abc.includes(r[0]))||(scope==='other'&&!major.includes(r[0])));
  listing=data.outlets.filter(matches).map(r=>{const m=metrics(r);return{r,name:r[0],before:m.b[0],transition:m.b[1],after:m.b[2],delta:m.delta,change:m.change,count:m.c[2],avg:m.per[2]};});
  listing.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];if(x==null)return y==null?0:1;if(y==null)return -1;return sortDir*(typeof x==='string'?x.localeCompare(y,'ko'):x-y)||a.name.localeCompare(b.name,'ko');});
