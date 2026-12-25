@@ -51,16 +51,16 @@ def sum_records(label,rows):
     return [label,[sum(r[1][i] for r in rows) for i in range(7)],[sum(r[2][i] for r in rows) for i in range(7)]]
 major=[record(r) for r in groups[5:17]]
 econ=[record(r) for r in groups[17:20]]
-abc=major[:3]
+abc=[record(names[n]) for n in ('조선일보','동아일보','한겨레')]
 assert sum_records(groups[1][0],major)==record(groups[1])
 assert sum_records(groups[3][0],econ)==record(groups[3])
-abc_verified=sum_records('조선·중앙·동아 합계',abc)
-abc_old=record(groups[4])
+abc_verified=sum_records('ABC 관련 3개',abc)
+assert abc_verified==record(groups[4])
 data={'years':years,'groups':[record(r) for r in groups[:4]]+[abc_verified],
       'major': [r[0] for r in major+econ], 'outlets':outlets,
       'aliases':aliases,'overrides':overrides,'validation':checks,
-      'abc_original':abc_old,'abc_difference':[a-b for a,b in zip(abc_old[1],abc_verified[1])],
+      'abc_members':[r[0] for r in abc],
       'source_sha256':{n:hashlib.sha256((src/n).read_bytes()).hexdigest() for n in (full,group,cross,agency)}}
 out=pathlib.Path('docs/data/newspaper.json')
 out.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
-print(json.dumps({'outlets':len(outlets),'checks':checks,'abc_difference':data['abc_difference'],'bytes':out.stat().st_size},ensure_ascii=False))
+print(json.dumps({'outlets':len(outlets),'checks':checks,'abc_members':data['abc_members'],'bytes':out.stat().st_size},ensure_ascii=False))
