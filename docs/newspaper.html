@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>종이신문 광고비 | 정부광고 데이터룸</title>
+<link rel="stylesheet" href="./styles.css?v=2">
+<link rel="stylesheet" href="./newspaper.css">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">G</span><span>정부광고<small>데이터룸</small></span></a><nav class="paper-nav"><a href="./">전체 광고</a><a aria-current="page" href="./newspaper.html">종이신문</a><a href="#paper-outlets">매체별 분석</a><a href="#paper-source">자료와 기준</a></nav><span class="cutoff">2019–2025</span></header>
+<main class="paper-page">
+<section class="paper-hero"><a href="./" class="backlink">← 전체 정부광고 데이터룸</a><p class="paper-kicker">정부광고 · 종이신문</p><h1>ABC 기준 폐지 전후,<br>신문 광고료는 어떻게 달라졌나</h1><p>2019~2020년을 기준으로 2021년 전환기와 2022~2025년의 집행 추이를 비교합니다. 매체명을 통합하고 기존 대행 처리 기준을 적용한 종이신문 분석입니다.</p><div class="paper-scope"><b>금액 기준</b> 명목 광고료(수수료 및 VAT 포함 총계와 구분) <b>분석 기간</b> 2019~2025년</div></section>
+<section class="paper-section" id="paper-overview">
+<div class="paper-heading"><h2>전체 종이신문 집행 추이</h2><p id="paper-status" aria-live="polite">자료를 불러오는 중입니다.</p></div>
+<div class="paper-metrics"><article><span>2019년 광고료</span><strong id="p2019">—</strong></article><article><span>2025년 광고료</span><strong id="p2025">—</strong></article><article><span>전후 연평균 변화</span><strong id="pchange">—</strong></article><article><span>7년 간 집행 건수</span><strong id="prows">—</strong></article></div>
+<div class="paper-charts">
+<article class="paper-card span2"><h3>연도별 광고료와 집행 건수 <small>2021년 전환기 표시</small></h3><div id="annual-chart" class="paper-chart"></div></article>
+<article class="paper-card"><h3>건당 광고료 <small>광고료 ÷ 집행 건수</small></h3><div id="average-chart" class="paper-chart"></div></article>
+<article class="paper-card"><h3>주요 12개 신문과 그 외 신문 <small>광고료 비중</small></h3><div id="share-chart" class="paper-chart"></div></article>
+<article class="paper-card"><h3>제도 전후 비교 <small>2019~20 평균=100</small></h3><div id="index-chart" class="paper-chart"></div></article>
+<article class="paper-card"><h3>집단별 광고료 증감 <small>이전 대비 이후 연평균</small></h3><div id="change-chart" class="paper-chart"></div></article>
+</div>
+<p class="paper-note">2021년은 전환기로 별도 표시했습니다. 2022~2025년 연평균과 2019~2020년 연평균을 비교합니다. 2026년 부분 집계는 이 분석에 넣지 않았습니다.</p>
+<div class="paper-table-wrap"><table id="group-table"></table></div>
+<p class="paper-note">‘조선·중앙·동아 합계’는 개별 매체의 검증된 합산입니다. 기존 ‘ABC 관련 3개’ 집계와 일치하지 않아 기존 집단 수치는 검토 대상으로 분리했습니다.</p>
+</section>
+<section class="paper-section" id="paper-outlets">
+<div class="paper-heading"><h2>신문별 광고료 탐색</h2><p>신문을 선택하면 연도별 추이와 원자료까지 확인할 수 있습니다.</p></div>
+<div class="paper-controls"><label>신문명 검색<input id="outlet-search" placeholder="예: 한겨레, 조선일보" autocomplete="off"></label><label>매체 범위<select id="outlet-scope"><option value="all">전체 1,249개</option><option value="major">주요신문 12개</option><option value="econ">경제신문 3개</option><option value="abc">조선·중앙·동아</option><option value="other">주요 12개 제외</option></select></label><button id="clear-outlet" class="secondary">조건 초기화</button></div>
+<p id="outlet-count" class="paper-note"></p>
+<div class="paper-table-wrap ranking"><table id="outlet-table"></table></div>
+<div class="paper-pagination"><button id="outlet-prev" class="secondary">이전</button><span id="outlet-page"></span><button id="outlet-next" class="secondary">다음</button></div>
+<div id="outlet-profile" class="paper-profile">
+<div class="paper-heading"><h2 id="selected-name">신문을 선택하세요</h2><p id="selected-note"></p></div>
+<div class="paper-charts"><article class="paper-card"><h3>연도별 광고료·건수</h3><div id="outlet-chart" class="paper-chart"></div></article><article class="paper-card"><h3>이전·전환·이후 비교</h3><div id="outlet-index" class="paper-chart"></div></article></div>
+<div class="paper-table-wrap"><table id="selected-table"></table></div>
+<div class="paper-heading raw-title"><h3>해당 신문의 원자료</h3><p>원본 매체명과 통합 매체명을 함께 표시합니다.</p></div>
+<div class="paper-controls"><label>조회 연도<select id="raw-year"></select></label><button class="primary" id="raw-load">집행 내역 조회</button></div>
+<p id="raw-status" class="paper-note" aria-live="polite">신문을 선택한 뒤 조회할 수 있습니다.</p>
+<div class="paper-table-wrap raw-wrap"><table id="raw-table"></table></div>
+<div class="paper-pagination"><button id="raw-prev" class="secondary" disabled>이전</button><span id="raw-page"></span><button id="raw-next" class="secondary" disabled>다음</button></div>
+</div></section>
+<section class="paper-section" id="paper-source"><h2>자료와 집계 기준</h2><div class="paper-method"><article><h3>신문 분류</h3><p>기존 신문 분류 및 매체 통합 대조표와 대행 최종 처리표를 적용했습니다. 원본 인쇄매체 전체와는 범위가 다릅니다. 기존 미분류 오차범위 한계가 유지됩니다.</p></article><article><h3>대행 처리</h3><p>승인된 매체 귀속을 유지했습니다. 집계에서 제외된 대행 광고는 원자료 조회에도 포함되지 않습니다.</p></article><article><h3>대조 결과</h3><p id="validation-note"></p><p>분류 자체의 외부 근거는 새로 재검증하지 않았습니다.</p></article><article><h3>원천 자료</h3><p>한국언론진흥재단 정부광고 집행 내역(2026년 11월 30일 기준 원본)과 2026년 12월 21일 기존 분석 1.4 산출물.</p><a href="./data/newspaper.json" download>분석 집계 데이터 받기</a></article></div></section>
+</main><footer><a href="./">전체 광고 데이터룸</a><a href="#top">맨 위로 ↑</a></footer>
+<script type="module" src="./newspaper.js"></script>
+</body></html>
