@@ -99,6 +99,10 @@ def main():
     def top(counter, n=30):
         return [{"name": k or "(미기재)", "amount": round(v, 2)} for k, v in counter.most_common(n)]
     summary = {"source_cutoff": "2026-11-30", "built_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(), "rows": all_rows, "years": yearly, "by_agency_type": top(by_type, 100), "by_media_type": top(by_media, 100), "top_agencies": top(by_agency), "top_outlets": top(by_outlet)}
+    summary["presentation"] = {
+        "growth_pct": [round((r["amount"] / yearly[i-1]["amount"] - 1) * 100, 1) if i and yearly[i-1]["amount"] and r["year"] - yearly[i-1]["year"] == 1 else None for i, r in enumerate(yearly)],
+        "agency_scatter": [[i+1, r["amount"]] for i, r in enumerate(summary["top_agencies"][:10])],
+    }
     (output_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Total: {all_rows:,} rows; summary.json written")
 
