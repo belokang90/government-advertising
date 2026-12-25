@@ -1,5 +1,6 @@
 import * as duckdb from 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm';
-const $=s=>document.querySelector(s), fmt=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}),num=v=>v==null?'—':fmt.format(v),won=v=>v==null?'—':num(v)+'원';
+const $=s=>document.querySelector(s), fmt=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}),num=v=>v==null?'—':fmt.format(v);
+function won(v){if(v==null)return'—';let n=Math.floor(Math.abs(v)),a=[];const jo=Math.floor(n/1e12);if(jo){a.push(num(jo)+'조');n%=1e12;}const eok=Math.floor(n/1e8);if(eok){a.push(num(eok)+'억');n%=1e8;}const man=Math.floor(n/1e4);if(man)a.push(num(man)+'만원');return a.length?a.join(' '):num(Math.round(v))+'원';}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const years=Array.from({length:8},(_,i)=>2019+i),colors=['#0a695d','#cc8e43','#527d99','#98b35e','#a76756','#8ca79b','#6a628a','#c7ae99'];
 const options=(all=true)=> (all?'<option value="all">전체 연도</option>':'')+years.map(y=>'<option value="'+y+'">'+y+'년'+(y===2026?' (11월까지)':'')+'</option>').join('');
@@ -22,7 +23,7 @@ function graph(el,fig){
   opt.tooltip={...base.tooltip,trigger:'axis',formatter:p=>esc(p[0]?.axisValue)+'년<br>'+p.map(x=>esc(x.seriesName)+' : <b>'+(fig.kind==='percent'?num(x.value)+'%':x.seriesName==='집행 건수'?num(x.value)+'건':won(x.value))+'</b>').join('<br>')};
  }c.setOption(opt,true);
 }
-function metrics(el,m){el.innerHTML=[['광고료(수수료 제외)',num(m.amount/1e8)+'억 원'],['집행 건수',num(m.count)+'건'],['집행 기관',num(m.agencies)+'개'],['원자료 총계(VAT 포함)',num(m.total/1e8)+'억 원']].map(([k,v])=>'<article><span>'+k+'</span><strong>'+v+'</strong></article>').join('');}
+function metrics(el,m){el.innerHTML=[['광고료(수수료 제외)',won(m.amount)],['집행 건수',num(m.count)+'건'],['집행 기관',num(m.agencies)+'개'],['원자료 총계(VAT 포함)',won(m.total)]].map(([k,v])=>'<article><span>'+k+'</span><strong>'+v+'</strong></article>').join('');}
 const headings=['연도','원본 행','기관분류','기관명','매체구분','매체명','광고명','광고료','수수료','총계(VAT포함)','광고시작일','광고종료일'];
 const defaultWidths=[65,82,110,145,95,150,270,120,105,140,112,112,140,170];
 function drawTable(t,cols,rows,sort,dir,onSort){
@@ -34,7 +35,7 @@ function drawTable(t,cols,rows,sort,dir,onSort){
  t.querySelectorAll('.resize-handle').forEach((h,i)=>{h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);const start=e.clientX,col=t.querySelectorAll('col')[i],initial=col.getBoundingClientRect().width;const move=ev=>{const v=Math.max(50,initial+ev.clientX-start);widths.set(key+':'+i,v);col.style.width=v+'px';t.style.width=Array.from(t.querySelectorAll('col')).reduce((a,c)=>a+parseFloat(c.style.width),0)+'px';};h.onpointermove=move;h.onpointerup=h.onpointercancel=()=>h.onpointermove=null;};h.ondblclick=()=>{widths.delete(key+':'+i);t.querySelectorAll('col')[i].style.width=(defaultWidths[i]||130)+'px';t.style.width=Array.from(t.querySelectorAll('col')).reduce((a,c)=>a+parseFloat(c.style.width),0)+'px';};});
 }
 function setupCase(section,caseData){
- const root=$(section), year=root.querySelector('.case-year'), search=root.querySelector('.case-search');year.innerHTML=options();search.innerHTML='<h3>개별 집행 내역</h3><div class="paper-controls"><label>기관·매체·광고명 검색<input placeholder="검색어"></label><button class="secondary reset">전체 검색</button></div><p class="paper-note result-count"></p><div class="paper-table-wrap"><table id="'+root.id+'-table"></table></div><div class="paper-pagination"><button class="secondary prev">이전</button><span class="page"></span><button class="secondary next">다음</button></div>';
+ const root=$(section);if(!root)return;const year=root.querySelector('.case-year'), search=root.querySelector('.case-search');year.innerHTML=options();search.innerHTML='<h3>개별 집행 내역</h3><div class="paper-controls"><label>기관·매체·광고명 검색<input placeholder="검색어"></label><button class="secondary reset">전체 검색</button></div><p class="paper-note result-count"></p><div class="paper-table-wrap"><table id="'+root.id+'-table"></table></div><div class="paper-pagination"><button class="secondary prev">이전</button><span class="page"></span><button class="secondary next">다음</button></div>';
  const input=search.querySelector('input'),table=search.querySelector('table'),prev=search.querySelector('.prev'),next=search.querySelector('.next');
  let results=[],offset=0,sort=0,dir=1;
  graph(root.querySelector('.annual'),caseData.annual_figure);
@@ -50,9 +51,10 @@ const annHead=[...headings,'분류 근거','시안 파일'];
 function quote(v){return "'"+String(v).replaceAll("'","''")+"'";}
 async function connect(){if(connection)return;const bundle=await duckdb.selectBundle(duckdb.getJsDelivrBundles());const worker=new Worker(URL.createObjectURL(new Blob(['importScripts("'+bundle.mainWorker+'");'],{type:'text/javascript'})));db=new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(),worker);await db.instantiate(bundle.mainModule,bundle.pthreadWorker);connection=await db.connect();}
 async function getMembers(y){if(!membershipCache.has(y)){const r=await fetch('data/anniversary-'+y+'.json');if(!r.ok)throw Error('창간광고 판정 목록 다운로드 실패');membershipCache.set(y,await r.json());}return membershipCache.get(y);}
-function annView(){let v=ann.views[$('#ann-year').value];metrics($('#ann-metrics'),v.metrics);for(const key of ['agencies','outlets','media','evidence','flow'])graph($('#ann-'+key),v[key]);}
+const evidenceLabels={'광고명 기반':'광고 제목에 창간 표시','동일 집행 추정':'같은 시기 집행 내용 비교','시안 대조 추정':'확보한 광고 지면 비교','시안 대조 A 승인':'지면 대조 후 사용자 확인'};
+function annView(){let v=ann.views[$('#ann-year').value];metrics($('#ann-metrics'),v.metrics);for(const key of ['agencies','outlets','media','evidence','flow']){let fig=v[key];if(key==='evidence')fig={...fig,series:fig.series.map(s=>({...s,data:s.data.map(x=>({...x,name:evidenceLabels[x.name]||x.name}))}))};graph($('#ann-'+key),fig);}}
 async function annSearch(reset=true){
- if(!ann||annBusy)return;annBusy=true;$('#ann-search').disabled=true;$('#ann-prev').disabled=true;$('#ann-next').disabled=true;$('#ann-status').textContent='선택한 조건으로 원자료를 검색하고 있습니다…';
+ if(!ann||annBusy)return;annBusy=true;$('#ann-search-btn').disabled=true;$('#ann-prev').disabled=true;$('#ann-next').disabled=true;$('#ann-status').textContent='선택한 조건으로 원자료를 검색하고 있습니다…';
  try{
  if(reset){annOffset=0;annConditions={year:Number($('#ann-raw-year').value),q:$('#ann-query').value.trim(),type:$('#ann-type').value};}
  const {year,q,type}=annConditions, members=await getMembers(year), selected=type===''?members:members.filter(r=>r[1]===Number(type));
@@ -61,16 +63,16 @@ async function annSearch(reset=true){
  const values=selected.map(([row,t,i])=>'('+row+','+quote(ann.types[t])+','+quote(i>=0?ann.images[i]:'')+')').join(',');
  const sql=' FROM read_parquet('+quote(url)+') a JOIN (VALUES '+values+') m(rowid,evidence_type,evidence_image) ON a.source_row=m.rowid'+(q?' WHERE ("기관명" ILIKE '+quote('%'+q+'%')+' OR "매체명" ILIKE '+quote('%'+q+'%')+' OR "광고명" ILIKE '+quote('%'+q+'%')+')':'');
  const stats=(await connection.query('SELECT COUNT(*) AS n,COALESCE(SUM("광고료"),0) AS amount'+sql)).toArray()[0];annTotal=Number(stats.n);
- const rows=(await connection.query('SELECT '+columnSql.map((c,i)=>c+' AS c'+i).join(',')+sql+' ORDER BY '+columnSql[annSort]+(annDir===1?' ASC':' DESC')+' NULLS LAST,source_row LIMIT 100 OFFSET '+annOffset)).toArray().map(r=>columnSql.map((_,i)=>{let v=r['c'+i];return typeof v==='bigint'?Number(v):v;}));
+ const rows=(await connection.query('SELECT '+columnSql.map((c,i)=>c+' AS c'+i).join(',')+sql+' ORDER BY '+columnSql[annSort]+(annDir===1?' ASC':' DESC')+' NULLS LAST,source_row LIMIT 100 OFFSET '+annOffset)).toArray().map(r=>columnSql.map((_,i)=>{let v=r['c'+i];if(i===12)v=evidenceLabels[v]||v;return typeof v==='bigint'?Number(v):v;}));
  drawTable($('#ann-table'),annHead,rows,annSort,annDir,i=>{if(annBusy)return;annDir=annSort===i?-annDir:1;annSort=i;annOffset=0;annSearch(false);});$('#ann-status').textContent=year+'년 · '+num(annTotal)+'건 · 광고료 '+won(Number(stats.amount))+' · 열 제목 클릭 정렬, 경계 드래그 너비 조절';$('#ann-page').textContent=annTotal?num(annOffset+1)+'–'+num(annOffset+rows.length)+' / '+num(annTotal)+'건':'0건';
- }catch(e){$('#ann-status').textContent='조회 오류: '+e.message;annTotal=0;}finally{annBusy=false;$('#ann-search').disabled=false;$('#ann-prev').disabled=annOffset===0;$('#ann-next').disabled=annOffset+100>=annTotal;}
+ }catch(e){$('#ann-status').textContent='조회 오류: '+e.message;annTotal=0;}finally{annBusy=false;$('#ann-search-btn').disabled=false;$('#ann-prev').disabled=annOffset===0;$('#ann-next').disabled=annOffset+100>=annTotal;}
 }
-function setupAnn(d){ann=d;$('#ann-year').innerHTML=options();$('#ann-raw-year').innerHTML=options(false);$('#ann-raw-year').value='2025';$('#ann-type').innerHTML+=[...ann.types].map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('');graph($('#ann-annual'),d.annual_figure);graph($('#ann-share'),d.share_figure);annView();
+function setupAnn(d){ann=d;$('#ann-year').innerHTML=options();$('#ann-raw-year').innerHTML=options(false);$('#ann-raw-year').value='2025';$('#ann-type').innerHTML+=[...ann.types].map((t,i)=>'<option value="'+i+'">'+esc(evidenceLabels[t]||t)+'</option>').join('');graph($('#ann-annual'),d.annual_figure);graph($('#ann-share'),d.share_figure);annView();
  $('#ann-year').onchange=()=>{annView();if($('#ann-year').value!=='all')$('#ann-raw-year').value=$('#ann-year').value;};
- $('#ann-search').onclick=()=>annSearch();$('#ann-query').onkeydown=e=>{if(e.key==='Enter')annSearch();};$('#ann-prev').onclick=()=>{if(!annBusy&&annOffset>0){annOffset-=100;annSearch(false);}};$('#ann-next').onclick=()=>{if(!annBusy&&annOffset+100<annTotal){annOffset+=100;annSearch(false);}};
- $('#ann-meetings').innerHTML=d.meetings.map(m=>'<article><small>'+esc(m.district)+' · '+esc(m.date)+'</small><h4>'+esc(m.subject)+'</h4><b>'+esc(m.speaker)+'</b><p>'+esc(m.context)+'</p><a href="'+esc(m.url)+'" target="_blank" rel="noopener">회의록 원문</a></article>').join('');
+ $('#ann-search-btn').onclick=()=>annSearch();$('#ann-query').onkeydown=e=>{if(e.key==='Enter')annSearch();};$('#ann-prev').onclick=()=>{if(!annBusy&&annOffset>0){annOffset-=100;annSearch(false);}};$('#ann-next').onclick=()=>{if(!annBusy&&annOffset+100<annTotal){annOffset+=100;annSearch(false);}};
 }
 window.addEventListener('resize',()=>charts.forEach(c=>c.resize()));
 fetch('./data/cases.json').then(r=>r.json()).then(d=>{setupCase('#sky',d.sky);setupCase('#law',d.law);}).catch(e=>document.querySelectorAll('.case-metrics').forEach(el=>el.textContent='자료 로딩 오류: '+e.message));
-fetch('./data/anniversary.json').then(r=>r.json()).then(setupAnn).catch(e=>$('#ann-metrics').textContent='자료 로딩 오류: '+e.message);
+if($('#ann-metrics'))fetch('./data/anniversary.json').then(r=>r.json()).then(setupAnn).catch(e=>{if($('#ann-metrics'))$('#ann-metrics').textContent='자료 로딩 오류: '+e.message;});
+if($('#ann-meetings-list'))fetch('./data/public-records.json').then(r=>r.json()).then(d=>{const box=$('#ann-meetings-list');box.innerHTML=d.meetings.map(m=>'<article><small>'+esc(m.district)+' · '+esc(m.date)+' · '+esc(m.speaker)+'</small><h4>'+esc(m.topic)+'</h4><blockquote>'+esc(m.quote)+'</blockquote><a href="'+esc(m.url)+'" target="_blank" rel="noopener">회의록 원문에서 발언 보기 ↗</a></article>').join('');const gallery=$('#ad-gallery');gallery.innerHTML=d.media.map(m=>'<figure><img loading="lazy" src="./media/'+encodeURIComponent(m.file)+'" alt="'+esc(m.title)+'"><figcaption>'+esc(m.title)+'</figcaption></figure>').join('');});
 fetch('./data/evidence.json').then(r=>r.json()).then(d=>document.querySelectorAll('[data-evidence]').forEach(img=>{const src=d[img.dataset.evidence];if(src){img.src=src;img.onclick=()=>{const w=window.open();if(w){const p=w.document.createElement('img');p.src=src;p.style.maxWidth='100%';w.document.body.append(p);}}}})).catch(()=>{});

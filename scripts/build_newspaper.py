@@ -57,10 +57,11 @@ assert sum_records(groups[1][0],major)==record(groups[1])
 assert sum_records(groups[3][0],econ)==record(groups[3])
 abc_verified=sum_records('ABC 관련 3개',abc)
 assert abc_verified==record(groups[4])
+abc_verified[0]='조선·동아·한겨레 합계'
 data={'years':years,'groups':[record(r) for r in groups[:4]]+[abc_verified],
       'major': [r[0] for r in major+econ], 'outlets':outlets,
       'aliases':aliases,'overrides':overrides,'validation':checks,
-      'abc_members':[r[0] for r in abc],
+      'comparison_members':[r[0] for r in abc],
       'source_sha256':{n:hashlib.sha256((src/n).read_bytes()).hexdigest() for n in (full,group,cross,agency)}}
 # Precompute every chart input and period statistic in Python.
 def mean(a): return sum(a)/len(a)
@@ -76,13 +77,15 @@ def presentation(r):
 data['presentation']={r[0]:presentation(r) for r in data['groups']+data['outlets']}
 data['shares']=[[100*v/data['groups'][0][1][i] for i,v in enumerate(g[1])] for g in data['groups'][1:3]]
 heat=[[i,j,round(100*r[1][i]/mean(r[1][:2]),2)] for j,r in enumerate(data['groups']) for i in range(7)]
-box=[]
+bands=[('1천만원 미만',0,10_000_000),('1천만~5천만원',10_000_000,50_000_000),('5천만~1억원',50_000_000,100_000_000),('1억~5억원',100_000_000,500_000_000),('5억원 이상',500_000_000,float('inf'))]
+distribution=[]
 for i,year in enumerate(years):
     values=[r[1][i] for r in outlets if r[1][i]>0]
-    q=np.percentile(values,[0,25,50,75,100]).tolist()
-    box.append(q)
-data['extra_figures']={'heat_labels':[r[0] for r in data['groups']],'heat':heat,'box':box}
+    distribution.append([sum(lo<=v<hi for v in values) for _,lo,hi in bands])
+data['extra_figures']={'heat_labels':[r[0] for r in data['groups']],'heat':heat,
+                       'distribution_labels':[b[0] for b in bands],
+                       'distribution':distribution}
 out=pathlib.Path('docs/data/newspaper.json')
 out.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
-print(json.dumps({'outlets':len(outlets),'checks':checks,'abc_members':data['abc_members'],'bytes':out.stat().st_size},ensure_ascii=False))
+print(json.dumps({'outlets':len(outlets),'checks':checks,'comparison_members':data['comparison_members'],'bytes':out.stat().st_size},ensure_ascii=False))
 
