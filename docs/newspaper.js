@@ -9,10 +9,7 @@ const common={color:colors,textStyle:{fontFamily:'Noto Sans KR, sans-serif',font
 const ratio=(n,d)=>d?n/d:null;
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
 const sum=a=>a.reduce((s,v)=>s+v,0);
-function metrics(r){
- const [name,a,n]=r,b=[avg(a.slice(0,2)),a[2],avg(a.slice(3))],c=[avg(n.slice(0,2)),n[2],avg(n.slice(3))];
- return {name,a,n,b,c,per:b.map((v,i)=>ratio(v,c[i])),index:b.map(v=>b[0]?100*v/b[0]:null),delta:b[2]-b[0],change:b[0]?(b[2]/b[0]-1)*100:null,transition:b[1]-b[0],transitionChange:b[0]?(b[1]/b[0]-1)*100:null};
-}
+function metrics(r){const [name,a,n]=r;return {name,a,n,...data.presentation[name]};}
 const wonAxis={type:'value',axisLabel:{formatter:v=>num(v/1e8)+'억'},splitLine:{lineStyle:{color:'#e3e8e3'}}};
 const period=['2019~20 평균','2021','2022~25 평균'];
 const moneyTip=p=>p.map(x=>esc(x.seriesName)+': <b>'+money(x.value)+'</b>').join('<br>');
@@ -28,10 +25,13 @@ function renderOverview(){
  const r=data.groups[0],m=metrics(r);
  $('#p2019').textContent=num(m.a[0]/1e8)+'억 원';$('#p2025').textContent=num(m.a[6]/1e8)+'억 원';$('#pchange').textContent=pct(m.change);$('#prows').textContent=num(sum(m.n))+'건';
  annual('#annual-chart',r);
- chart('#average-chart',{...common,legend:{show:false},xAxis:{...common.xAxis,data:data.years},yAxis:{...common.yAxis,axisLabel:{formatter:v=>num(v/1e4)+'만'}},tooltip:{...common.tooltip,formatter:moneyTip},series:[{name:'건당 광고료',type:'line',areaStyle:{opacity:.12},data:m.a.map((v,i)=>ratio(v,m.n[i]))}]});
+ chart('#average-chart',{...common,legend:{show:false},xAxis:{...common.xAxis,data:data.years},yAxis:{...common.yAxis,axisLabel:{formatter:v=>num(v/1e4)+'만'}},tooltip:{...common.tooltip,formatter:moneyTip},series:[{name:'건당 광고료',type:'line',areaStyle:{opacity:.12},data:m.per_year}]});
  const major=data.groups[1],other=data.groups[2];
- chart('#share-chart',{...common,grid:{left:45,right:15,top:35,bottom:30},xAxis:{...common.xAxis,data:data.years},yAxis:{...common.yAxis,max:100,axisLabel:{formatter:v=>v+'%'}},tooltip:{...common.tooltip,formatter:p=>esc(p[0]?.axisValue)+'년<br>'+p.map(x=>esc(x.seriesName)+': '+num(x.value)+'%<br>'+ money((x.seriesIndex===0?major:other)[1][x.dataIndex])).join('<br>')},series:[major,other].map(row=>({name:row[0],type:'bar',stack:'share',data:row[1].map((v,i)=>100*v/r[1][i])}))});
+ chart('#share-chart',{...common,grid:{left:45,right:15,top:35,bottom:30},xAxis:{...common.xAxis,data:data.years},yAxis:{...common.yAxis,max:100,axisLabel:{formatter:v=>v+'%'}},tooltip:{...common.tooltip,formatter:p=>esc(p[0]?.axisValue)+'년<br>'+p.map(x=>esc(x.seriesName)+': '+num(x.value)+'%<br>'+ money((x.seriesIndex===0?major:other)[1][x.dataIndex])).join('<br>')},series:[major,other].map(row=>({name:row[0],type:'bar',stack:'share',data:data.shares[row===major?0:1]}))});
  indexChart('#index-chart',data.groups);
+ const extra=data.extra_figures;
+ chart('#heat-chart',{...common,grid:{left:110,right:18,top:18,bottom:65},legend:{show:false},xAxis:{type:'category',data:data.years},yAxis:{type:'category',data:extra.heat_labels,axisLabel:{fontSize:10}},visualMap:{min:70,max:135,calculable:true,orient:'horizontal',left:'center',bottom:0,inRange:{color:['#c87362','#f2f2db','#0a695d']}},tooltip:{trigger:'item',formatter:p=>esc(extra.heat_labels[p.value[1]])+' · '+data.years[p.value[0]]+'년: '+num(p.value[2])},series:[{type:'heatmap',data:extra.heat,label:{show:true,fontSize:10,formatter:p=>num(p.value[2])}}]});
+ chart('#box-chart',{...common,legend:{show:false},grid:{left:65,right:18,top:18,bottom:35},xAxis:{type:'category',data:data.years},yAxis:{type:'value',axisLabel:{formatter:v=>num(v/1e8)+'억'}},tooltip:{trigger:'item',formatter:p=>p.name+'년<br>최소 '+money(p.value[1])+'<br>1사분위 '+money(p.value[2])+'<br>중앙값 '+money(p.value[3])+'<br>3사분위 '+money(p.value[4])+'<br>최대 '+money(p.value[5])},series:[{type:'boxplot',data:extra.box}]});
  const groupMetrics=data.groups.map(metrics).reverse();
  chart('#change-chart',{...common,grid:{left:117,right:24,top:15,bottom:30},legend:{show:false},xAxis:{type:'value',axisLabel:{formatter:v=>v+'%'}},yAxis:{type:'category',data:groupMetrics.map(x=>x.name),axisLabel:{fontSize:10}},tooltip:{trigger:'item',formatter:p=>esc(p.name)+'<br>'+pct(p.value)+'<br>'+money(groupMetrics[p.dataIndex].delta)},series:[{type:'bar',data:groupMetrics.map(x=>x.change),barMaxWidth:20,itemStyle:{color:p=>p.value>=0?colors[0]:colors[3]}}]});
  table($('#group-table'),['집단','이전 연평균','2021','이후 연평균','2021 증감액','2021 증감률','이후 증감액','이후 증감률','이후 지수'],data.groups.map(row=>{const x=metrics(row);return[x.name,...x.b.map(money),money(x.transition),pct(x.transitionChange),money(x.delta),pct(x.change),num(x.index[2])];}));
@@ -57,7 +57,7 @@ function selectOutlet(name,scroll=false){
  selected=data.outlets.find(r=>r[0]===name);if(!selected)return;const m=metrics(selected);
  $('#selected-name').textContent=name;$('#selected-note').textContent='이후 연평균 광고료: '+money(m.b[2])+' · 이전 대비 '+pct(m.change);
  annual('#outlet-chart',selected);indexChart('#outlet-index',[selected]);
- table($('#selected-table'),['연도','광고료','건수','건당 광고료'],data.years.map((y,i)=>[y,money(m.a[i]),num(m.n[i]),money(ratio(m.a[i],m.n[i]))]));
+ table($('#selected-table'),['연도','광고료','건수','건당 광고료'],data.years.map((y,i)=>[y,money(m.a[i]),num(m.n[i]),money(m.per_year[i])]));
  resetRaw();if(scroll)$('#outlet-profile').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function resetRaw(){rawOffset=0;rawTotal=0;rawSort='원본 행';rawDir='ASC';$('#raw-table').innerHTML='';$('#raw-page').textContent='';$('#raw-status').textContent='선택한 연도의 원자료를 조회할 수 있습니다.';$('#raw-prev').disabled=true;$('#raw-next').disabled=true;}
@@ -92,3 +92,4 @@ $('#outlet-prev').onclick=()=>{if(page>0){page--;renderList();}};$('#outlet-next
 $('#raw-load').onclick=()=>{rawOffset=0;loadRaw();};$('#raw-year').onchange=resetRaw;$('#raw-prev').onclick=()=>{if(!rawBusy&&rawOffset>0){rawOffset-=100;loadRaw();}};$('#raw-next').onclick=()=>{if(!rawBusy&&rawOffset+100<rawTotal){rawOffset+=100;loadRaw();}};
 window.addEventListener('resize',()=>instances.forEach(c=>c.resize()));
 fetch('./data/newspaper.json').then(r=>{if(!r.ok)throw Error('집계 파일을 읽지 못했습니다.');return r.json();}).then(d=>{data=d;$('#paper-status').textContent='원본 대조 완료 · 1,249개 매체';$('#raw-year').innerHTML=data.years.map(y=>'<option '+(y===2025?'selected ':'')+'value="'+y+'">'+y+'년</option>').join('');$('#validation-note').textContent='2019~2025년 전 연도, 1,249개 신문의 집계액 및 건수가 이전 집계와 일치했습니다. 총 '+num(sum(data.groups[0][2]))+'건. 타이틀별 원자료 귀속을 적용했습니다.';renderOverview();getListing();}).catch(e=>$('#paper-status').textContent='자료 로딩 오류: '+e.message);
+
