@@ -3,6 +3,7 @@ Usage: python scripts/build_newspaper.py 'paper-source/3차 - 정부광고'
 """
 import csv, json, pathlib, sys, collections, hashlib
 import pyarrow.parquet as pq
+import numpy as np
 
 src=pathlib.Path(sys.argv[1])
 def read(name, dicts=True):
@@ -61,6 +62,27 @@ data={'years':years,'groups':[record(r) for r in groups[:4]]+[abc_verified],
       'aliases':aliases,'overrides':overrides,'validation':checks,
       'abc_members':[r[0] for r in abc],
       'source_sha256':{n:hashlib.sha256((src/n).read_bytes()).hexdigest() for n in (full,group,cross,agency)}}
+# Precompute every chart input and period statistic in Python.
+def mean(a): return sum(a)/len(a)
+def divide(a,b):return a/b if b else None
+def presentation(r):
+    name,a,n=r
+    b=[mean(a[:2]),a[2],mean(a[3:])]
+    c=[mean(n[:2]),n[2],mean(n[3:])]
+    return {'b':b,'c':c,'per':[divide(v,z) for v,z in zip(b,c)],
+            'per_year':[divide(v,z) for v,z in zip(a,n)],'index':[divide(100*v,b[0]) for v in b],
+            'delta':b[2]-b[0],'change':divide(100*(b[2]-b[0]),b[0]),'transition':b[1]-b[0],
+            'transitionChange':divide(100*(b[1]-b[0]),b[0])}
+data['presentation']={r[0]:presentation(r) for r in data['groups']+data['outlets']}
+data['shares']=[[100*v/data['groups'][0][1][i] for i,v in enumerate(g[1])] for g in data['groups'][1:3]]
+heat=[[i,j,round(100*r[1][i]/mean(r[1][:2]),2)] for j,r in enumerate(data['groups']) for i in range(7)]
+box=[]
+for i,year in enumerate(years):
+    values=[r[1][i] for r in outlets if r[1][i]>0]
+    q=np.percentile(values,[0,25,50,75,100]).tolist()
+    box.append(q)
+data['extra_figures']={'heat_labels':[r[0] for r in data['groups']],'heat':heat,'box':box}
 out=pathlib.Path('docs/data/newspaper.json')
 out.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 print(json.dumps({'outlets':len(outlets),'checks':checks,'abc_members':data['abc_members'],'bytes':out.stat().st_size},ensure_ascii=False))
+
