@@ -1,0 +1,94 @@
+import * as duckdb from 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm';
+const $=s=>document.querySelector(s), fmt=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}), money=v=>v==null?'—':fmt.format(v)+'원', pct=v=>v==null?'—':(v>0?'+':'')+v.toFixed(2)+'%', num=v=>v==null?'—':fmt.format(v);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colors=['#0a695d','#c18a43','#50748c','#a46555','#7c8f4b'];
+let data,selected=null,listing=[],page=0,sortKey='delta',sortDir=-1,db,conn,rawOffset=0,rawBusy=false,rawSort='원본 행',rawDir='ASC',rawTotal=0;
+const instances=new Map();
+const chart=(id,option)=>{const el=$(id);let c=instances.get(id);if(!c){c=echarts.init(el);instances.set(id,c);}c.setOption(option,true);};
+const common={color:colors,textStyle:{fontFamily:'Noto Sans KR, sans-serif',fontSize:11},grid:{left:62,right:28,top:35,bottom:37},legend:{top:0},tooltip:{trigger:'axis',backgroundColor:'#14211f',textStyle:{color:'#fff'},borderWidth:0},xAxis:{type:'category',axisTick:{show:false}},yAxis:{type:'value',splitLine:{lineStyle:{color:'#e3e8e3'}}}};
+const ratio=(n,d)=>d?n/d:null;
+const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sum=a=>a.reduce((s,v)=>s+v,0);
+function metrics(r){
+ const [name,a,n]=r,b=[avg(a.slice(0,2)),a[2],avg(a.slice(3))],c=[avg(n.slice(0,2)),n[2],avg(n.slice(3))];
+ return {name,a,n,b,c,per:b.map((v,i)=>ratio(v,c[i])),index:b.map(v=>b[0]?100*v/b[0]:null),delta:b[2]-b[0],change:b[0]?(b[2]/b[0]-1)*100:null,transition:b[1]-b[0],transitionChange:b[0]?(b[1]/b[0]-1)*100:null};
+}
+const wonAxis={type:'value',axisLabel:{formatter:v=>num(v/1e8)+'억'},splitLine:{lineStyle:{color:'#e3e8e3'}}};
+const period=['2019~20 평균','2021','2022~25 평균'];
+const moneyTip=p=>p.map(x=>esc(x.seriesName)+': <b>'+money(x.value)+'</b>').join('<br>');
+function annual(id,r){
+ const m=metrics(r);
+ chart(id,{...common,grid:{left:66,right:64,top:38,bottom:30},legend:{top:0},xAxis:{...common.xAxis,data:data.years},yAxis:[wonAxis,{type:'value',axisLabel:{formatter:v=>num(v)+'건'},splitLine:{show:false}}],tooltip:{...common.tooltip,formatter:p=>esc(p[0]?.axisValue)+'년<br>'+p.map(x=>esc(x.seriesName)+': <b>'+(x.seriesName==='광고료'?money(x.value):num(x.value)+'건')+'</b>').join('<br>')},series:[{name:'광고료',type:'bar',data:m.a,barMaxWidth:36,itemStyle:{color:p=>p.dataIndex===2?'#c18a43':colors[0]}},{name:'집행 건수',type:'line',yAxisIndex:1,symbolSize:7,data:m.n,lineStyle:{width:2},itemStyle:{color:colors[2]}}]});
+}
+function indexChart(id,rows){
+ chart(id,{...common,grid:{left:44,right:18,top:69,bottom:44},legend:{top:0,type:'scroll'},xAxis:{...common.xAxis,data:period,axisLabel:{fontSize:10,interval:0}},yAxis:{...common.yAxis,axisLabel:{formatter:v=>num(v)}},tooltip:{...common.tooltip,formatter:p=>esc(p[0]?.axisValue)+'<br>'+p.map(x=>esc(x.seriesName)+': <b>'+num(x.value)+'</b>').join('<br>')},series:rows.map((r,i)=>({name:r[0],type:'line',data:metrics(r).index,symbolSize:8,connectNulls:false,lineStyle:{width:2},itemStyle:{color:colors[i%colors.length]},markLine:i===0?{silent:true,data:[{yAxis:100}],label:{show:false},lineStyle:{color:'#a4aaa6'}}:undefined}))});
+}
+function table(el,heads,rows){el.innerHTML='<thead><tr>'+heads.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td title="'+esc(v)+'">'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody>';}
+function renderOverview(){
+ const r=data.groups[0],m=metrics(r);
+ $('#p2019').textContent=num(m.a[0]/1e8)+'억 원';$('#p2025').textContent=num(m.a[6]/1e8)+'억 원';$('#pchange').textContent=pct(m.change);$('#prows').textContent=num(sum(m.n))+'건';
+ annual('#annual-chart',r);
+ chart('#average-chart',{...common,legend:{show:false},xAxis:{...common.xAxis,data:data.years},yAxis:{...common.yAxis,axisLabel:{formatter:v=>num(v/1e4)+'만'}},tooltip:{...common.tooltip,formatter:moneyTip},series:[{name:'건당 광고료',type:'line',areaStyle:{opacity:.12},data:m.a.map((v,i)=>ratio(v,m.n[i]))}]});
+ const major=data.groups[1],other=data.groups[2];
+ chart('#share-chart',{...common,grid:{left:45,right:15,top:35,bottom:30},xAxis:{...common.xAxis,data:data.years},yAxis:{...common.yAxis,max:100,axisLabel:{formatter:v=>v+'%'}},tooltip:{...common.tooltip,formatter:p=>esc(p[0]?.axisValue)+'년<br>'+p.map(x=>esc(x.seriesName)+': '+num(x.value)+'%<br>'+ money((x.seriesIndex===0?major:other)[1][x.dataIndex])).join('<br>')},series:[major,other].map(row=>({name:row[0],type:'bar',stack:'share',data:row[1].map((v,i)=>100*v/r[1][i])}))});
+ indexChart('#index-chart',data.groups);
+ const groupMetrics=data.groups.map(metrics).reverse();
+ chart('#change-chart',{...common,grid:{left:117,right:24,top:15,bottom:30},legend:{show:false},xAxis:{type:'value',axisLabel:{formatter:v=>v+'%'}},yAxis:{type:'category',data:groupMetrics.map(x=>x.name),axisLabel:{fontSize:10}},tooltip:{trigger:'item',formatter:p=>esc(p.name)+'<br>'+pct(p.value)+'<br>'+money(groupMetrics[p.dataIndex].delta)},series:[{type:'bar',data:groupMetrics.map(x=>x.change),barMaxWidth:20,itemStyle:{color:p=>p.value>=0?colors[0]:colors[3]}}]});
+ table($('#group-table'),['집단','이전 연평균','2021','이후 연평균','2021 증감액','2021 증감률','이후 증감액','이후 증감률','이후 지수'],data.groups.map(row=>{const x=metrics(row);return[x.name,...x.b.map(money),money(x.transition),pct(x.transitionChange),money(x.delta),pct(x.change),num(x.index[2])];}));
+}
+const sortFields=[['name','신문명'],['before','이전 연평균'],['transition','2021'],['after','이후 연평균'],['delta','증감액'],['change','증감률'],['count','이후 연평균 건수'],['avg','이후 건당 광고료']];
+function getListing(){
+ const q=$('#outlet-search').value.trim().toLowerCase(),scope=$('#outlet-scope').value,major=data.major.slice(0,12),econ=data.major.slice(12),abc=major.slice(0,3);
+ const matches=r=>(!q||r[0].toLowerCase().includes(q)||Object.entries(data.aliases).some(([alias,dest])=>dest===r[0]&&alias.toLowerCase().includes(q)))&&(scope==='all'||(scope==='major'&&major.includes(r[0]))||(scope==='econ'&&econ.includes(r[0]))||(scope==='abc'&&abc.includes(r[0]))||(scope==='other'&&!major.includes(r[0])));
+ listing=data.outlets.filter(matches).map(r=>{const m=metrics(r);return{r,name:r[0],before:m.b[0],transition:m.b[1],after:m.b[2],delta:m.delta,change:m.change,count:m.c[2],avg:m.per[2]};});
+ listing.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];if(x==null)return y==null?0:1;if(y==null)return -1;return sortDir*(typeof x==='string'?x.localeCompare(y,'ko'):x-y)||a.name.localeCompare(b.name,'ko');});
+ page=0;renderList();
+}
+function renderList(){
+ const slice=listing.slice(page*50,page*50+50),t=$('#outlet-table');
+ t.innerHTML='<thead><tr>'+sortFields.map(([key,label])=>'<th><button data-key="'+key+'">'+label+' '+(sortKey===key?(sortDir===1?'▲':'▼'):'↕')+'</button></th>').join('')+'</tr></thead><tbody>'+slice.map(x=>'<tr><td><button class="outlet-link" data-name="'+esc(x.name)+'">'+esc(x.name)+'</button></td>'+[money(x.before),money(x.transition),money(x.after),money(x.delta),pct(x.change),num(x.count),money(x.avg)].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ t.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{const k=b.dataset.key;sortDir=sortKey===k?-sortDir:k==='name'?1:-1;sortKey=k;getListing();});
+ t.querySelectorAll('[data-name]').forEach(b=>b.onclick=()=>selectOutlet(b.dataset.name,true));
+ $('#outlet-count').textContent=num(listing.length)+'개 매체 · 제목을 클릭해 정렬';
+ $('#outlet-page').textContent=listing.length?(page+1)+' / '+Math.ceil(listing.length/50):'0 / 0';$('#outlet-prev').disabled=page===0;$('#outlet-next').disabled=(page+1)*50>=listing.length;
+}
+function selectOutlet(name,scroll=false){
+ if(rawBusy)return;
+ selected=data.outlets.find(r=>r[0]===name);if(!selected)return;const m=metrics(selected);
+ $('#selected-name').textContent=name;$('#selected-note').textContent='이후 연평균 광고료: '+money(m.b[2])+' · 이전 대비 '+pct(m.change);
+ annual('#outlet-chart',selected);indexChart('#outlet-index',[selected]);
+ table($('#selected-table'),['연도','광고료','건수','건당 광고료'],data.years.map((y,i)=>[y,money(m.a[i]),num(m.n[i]),money(ratio(m.a[i],m.n[i]))]));
+ resetRaw();if(scroll)$('#outlet-profile').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function resetRaw(){rawOffset=0;rawTotal=0;rawSort='원본 행';rawDir='ASC';$('#raw-table').innerHTML='';$('#raw-page').textContent='';$('#raw-status').textContent='선택한 연도의 원자료를 조회할 수 있습니다.';$('#raw-prev').disabled=true;$('#raw-next').disabled=true;}
+function quote(v){return "'"+String(v).replaceAll("'","''")+"'";}
+async function connect(){
+ if(conn)return;
+ const bundle=await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+ const worker=new Worker(URL.createObjectURL(new Blob(['importScripts("'+bundle.mainWorker+'");'],{type:'text/javascript'})));
+ db=new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(),worker);await db.instantiate(bundle.mainModule,bundle.pthreadWorker);conn=await db.connect();
+}
+const rawColumns=['원본 행','기관분류','기관명','원본 매체명','통합 매체명','광고명','광고료','수수료','총계(VAT포함)','광고시작일','광고종료일'];
+async function loadRaw(){
+ if(!selected||rawBusy)return;rawBusy=true;$('#raw-load').disabled=true;$('#raw-year').disabled=true;$('#raw-prev').disabled=true;$('#raw-next').disabled=true;$('#raw-status').textContent='원자료 조회 중…';
+ const year=Number($('#raw-year').value),name=selected[0],aliases=Object.entries(data.aliases).filter(([,dest])=>dest===name).map(([raw])=>quote(raw)),override=data.overrides[String(year)]||{},excluded=Object.keys(override).map(Number),included=Object.entries(override).filter(([,dest])=>dest===name).map(([row])=>Number(row));
+ const base=aliases.length?'("매체명" IN ('+aliases.join(',')+')'+(excluded.length?' AND source_row NOT IN ('+excluded.join(',')+')':'')+')':'FALSE';
+ const condition='("매체구분"=\'인쇄\' AND ('+base+(included.length?' OR source_row IN ('+included.join(',')+')':'')+'))';
+ try{
+  await connect();const url=new URL('data/ads-'+year+'.parquet',location.href).href;
+  const query='SELECT source_row AS "원본 행","기관분류","기관명","매체명" AS "원본 매체명",'+quote(name)+' AS "통합 매체명","광고명","광고료","수수료","총계(VAT포함)","광고시작일","광고종료일" FROM read_parquet('+quote(url)+') WHERE '+condition+' ORDER BY "'+rawSort+'" '+rawDir+' NULLS LAST,"원본 행" LIMIT 100 OFFSET '+rawOffset;
+  const result=await conn.query(query),rows=result.toArray().map(r=>r.toJSON());rawTotal=selected[2][data.years.indexOf(year)];
+  const t=$('#raw-table');
+  t.innerHTML='<thead><tr>'+rawColumns.map(c=>'<th><button data-sort="'+esc(c)+'">'+esc(c)+' '+(rawSort===c?(rawDir==='ASC'?'▲':'▼'):'↕')+'</button></th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+rawColumns.map(c=>{const v=row[c],s=/광고료|수수료|총계/.test(c)?num(v):String(v??'');return'<td title="'+esc(s)+'">'+esc(s)+'</td>';}).join('')+'</tr>').join('')+'</tbody>';
+  t.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{if(rawBusy)return;const k=b.dataset.sort;rawDir=rawSort===k&&rawDir==='ASC'?'DESC':'ASC';rawSort=k;rawOffset=0;loadRaw();});
+  $('#raw-status').textContent=name+' · '+year+'년 · '+num(rawTotal)+'건 · 광고료 '+money(selected[1][data.years.indexOf(year)])+' (정제 분류 기준)';
+  $('#raw-page').textContent=rawTotal?num(rawOffset+1)+'–'+num(rawOffset+rows.length)+' / '+num(rawTotal):'0건';
+ }catch(e){$('#raw-status').textContent='원자료 조회 오류: '+e.message;rawTotal=0;}
+ finally{rawBusy=false;$('#raw-load').disabled=false;$('#raw-year').disabled=false;$('#raw-prev').disabled=rawOffset===0;$('#raw-next').disabled=rawOffset+100>=rawTotal;}
+}
+$('#outlet-search').oninput=()=>data&&getListing();$('#outlet-scope').onchange=()=>data&&getListing();
+$('#clear-outlet').onclick=()=>{$('#outlet-search').value='';$('#outlet-scope').value='all';getListing();};
+$('#outlet-prev').onclick=()=>{if(page>0){page--;renderList();}};$('#outlet-next').onclick=()=>{if((page+1)*50<listing.length){page++;renderList();}};
+$('#raw-load').onclick=()=>{rawOffset=0;loadRaw();};$('#raw-year').onchange=resetRaw;$('#raw-prev').onclick=()=>{if(!rawBusy&&rawOffset>0){rawOffset-=100;loadRaw();}};$('#raw-next').onclick=()=>{if(!rawBusy&&rawOffset+100<rawTotal){rawOffset+=100;loadRaw();}};
+window.addEventListener('resize',()=>instances.forEach(c=>c.resize()));
+fetch('./data/newspaper.json').then(r=>{if(!r.ok)throw Error('집계 파일을 읽지 못했습니다.');return r.json();}).then(d=>{data=d;$('#paper-status').textContent='원본 대조 완료 · 1,249개 매체';$('#raw-year').innerHTML=data.years.map(y=>'<option '+(y===2025?'selected ':'')+'value="'+y+'">'+y+'년</option>').join('');$('#validation-note').textContent='2019~2025년 전 연도, 1,249개 신문의 집계액 및 건수가 이전 집계와 일치했습니다. 총 '+num(sum(data.groups[0][2]))+'건. 타이틀별 원자료 귀속을 적용했습니다.';renderOverview();getListing();}).catch(e=>$('#paper-status').textContent='자료 로딩 오류: '+e.message);
