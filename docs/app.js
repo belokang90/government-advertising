@@ -40,7 +40,6 @@ function setMetric(view = summary) {
   $('#metric-rows').textContent = fmt.format(view.rows) + '건';
   const amount=view.years.reduce((a,d)=>a+d.amount,0); $('#metric-amount').textContent = koreanWon(amount); $('#metric-amount').title=exactWon(amount);
   $('#cutoff').textContent = `자료 기준 ${summary.source_cutoff}`;
-  $('#build-date').textContent = `데이터 변환 ${summary.built_at.slice(0,10)}`;
 }
 function optionBase() { return {animationDuration:180,animationDurationUpdate:130,textStyle:{fontFamily:"'Noto Sans KR', sans-serif",color:chartTone()}, tooltip:{trigger:'item',backgroundColor:isDark()?'#24362f':'#fff',borderColor:isDark()?'#547367':'#dce3dd',borderWidth:1,textStyle:{color:isDark()?'#f0f6f3':'#14211f',fontSize:12},formatter:p=>`${escapeHtml(p.name)}<br><b>${koreanWon(p.value)}</b>${p.percent!=null?` · ${p.percent}%`:''}`}}; }
 function line(el, labels, values, unit='조 원') { setChart(el,{...optionBase(),grid:{left:52,right:16,top:18,bottom:27},xAxis:{type:'category',data:labels,axisLine:{lineStyle:{color:'#cbd5ce'}},axisTick:{show:false},axisLabel:{fontSize:10}},yAxis:{type:'value',axisLabel:{fontSize:9,formatter:v=>+(v/1e12).toFixed(2)+unit},splitLine:{lineStyle:{color:'#edf1ed'}}},series:[{type:'line',data:values,smooth:.32,symbolSize:7,lineStyle:{width:3,color:color[0]},itemStyle:{color:color[0]},areaStyle:{color:'rgba(10,105,93,.08)'}}]}); }
