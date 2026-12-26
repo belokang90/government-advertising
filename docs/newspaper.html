@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>종이신문 광고비 | 정부광고 데이터룸</title>
 <link rel="stylesheet" href="./styles.css?v=2">
-<link rel="stylesheet" href="./newspaper.css?v=6">
+<link rel="stylesheet" href="./newspaper.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
 <script defer src="./theme.js"></script></head>
 <body>
@@ -21,7 +21,15 @@
 <article class="paper-card"><h3>주요신문과 그 외 신문의 광고비 비중 <small>연도별 전체 대비</small></h3><div id="share-chart" class="paper-chart"></div></article>
 <article class="paper-card"><h3>전환 전·후 연평균 광고비 <small>점 사이 거리가 변화 규모</small></h3><div id="index-chart" class="paper-chart"></div><p class="paper-note">경제신문 3개는 경제지의 특성을, 조선·동아·한겨레는 ABC 현장조사 대상 신문의 변화를 살펴보기 위한 비교 집단입니다.</p></article>
 <article class="paper-card"><h3>집단별 광고비 증감률 <small>이전 대비 이후 연평균</small></h3><div id="change-chart" class="paper-chart"></div><p class="paper-note">경제신문 3개는 경제지의 특성을, 조선·동아·한겨레는 ABC 현장조사 대상 신문의 변화를 살펴보기 위한 비교 집단입니다.</p></article>
-<article class="paper-card span2"><h3>연도·집단별 광고비 지수 <small>2019~20 평균=100</small></h3><div id="heat-chart" class="paper-chart"></div><p class="paper-note">경제신문 3개는 경제지의 특성을, 조선·동아·한겨레는 ABC 현장조사 대상 신문의 변화를 살펴보기 위한 비교 집단입니다.</p></article><article class="paper-card span2"><h3>광고비 구간별 신문 수 <small>각 연도에 광고비가 확인된 매체 수</small></h3><div class="paper-chart-scroll"><div id="distribution-chart" class="paper-chart"></div></div><p class="paper-note">원의 크기와 숫자는 해당 연도·광고비 구간에 속하는 신문 수입니다.</p></article><article class="paper-card span2"><h3>2025년 종이신문 광고비 구성 <small>전체 광고비 중 두 집단의 비중과 집단별 상위 신문</small></h3><div id="paper-composition"></div></article></div>
+<article class="paper-card span2"><h3>연도·집단별 광고비 지수 <small>2019~20 평균=100</small></h3><div id="heat-chart" class="paper-chart"></div><p class="paper-note">경제신문 3개는 경제지의 특성을, 조선·동아·한겨레는 ABC 현장조사 대상 신문의 변화를 살펴보기 위한 비교 집단입니다.</p></article><article class="paper-card span2"><h3>광고비 구간별 신문 수 <small>각 연도에 광고비가 확인된 매체 수</small></h3><div class="paper-chart-scroll"><div id="distribution-chart" class="paper-chart"></div></div><p class="paper-note">원의 크기와 숫자는 해당 연도·광고비 구간에 속하는 신문 수입니다. 원을 클릭하면 해당 신문 목록을 볼 수 있습니다.</p>
+<div id="band-explorer" class="band-explorer">
+<div class="band-controls"><label>연도<select id="band-year"></select></label><label>광고비 구간<select id="band-range"></select></label><button id="band-open" type="button" class="primary">해당 신문 목록 보기</button></div>
+<section id="band-results" class="band-results" hidden aria-label="선택한 광고비 구간의 신문 목록">
+<div class="band-heading"><div><h4 id="band-title" tabindex="-1"></h4><p id="band-summary" class="paper-note" aria-live="polite"></p></div><button id="band-close" type="button" class="secondary">목록 닫기</button></div>
+<div class="band-controls"><label>신문명 검색<input id="band-search" type="search" autocomplete="off" placeholder="신문명으로 검색"></label><button id="band-download" type="button" class="secondary">전체 목록 다운로드 (CSV)</button></div>
+<p id="band-count" class="paper-note"></p><div class="paper-table-wrap band-table-wrap"><table id="band-table"></table></div>
+<div class="paper-pagination"><button id="band-prev" type="button" class="secondary">이전</button><span id="band-page"></span><button id="band-next" type="button" class="secondary">다음</button></div>
+</section></div></article><article class="paper-card span2"><h3>2025년 종이신문 광고비 구성 <small>전체 광고비 중 두 집단의 비중과 집단별 상위 신문</small></h3><div id="paper-composition"></div></article></div>
 <p class="paper-note">비교 기간: 변경 전 2019~2020년, 전환기 2021년, 변경 후 2022~2025년.</p>
 <div class="paper-table-wrap"><table id="group-table"></table></div>
 <p class="paper-note">주요신문 12개와 그 외 신문은 전체 신문을 두 집단으로 나눈 것입니다. 경제신문 3개(매일경제·한국경제·머니투데이)는 경제지의 집행 변화가 종합일간지와 다른지 살펴보기 위해, 조선·동아·한겨레는 2021년 ABC 부수 현장조사 대상 3개 신문의 변화를 살펴보기 위해 따로 비교했습니다.</p>
@@ -44,6 +52,6 @@
 </div></section>
 <section class="paper-section" id="paper-source"><h2>자료와 집계 기준</h2><div class="paper-method"><article><h3>어떤 자료를 봤나</h3><p>한국언론진흥재단 정부광고 집행 내역에서 인쇄 매체를 1차로 선별한 뒤, 실제 종이신문을 발행하는 매체를 기준으로 2차 분류했습니다. 잡지·온라인 전용 매체 등은 별도로 분류했습니다.</p></article><article><h3>비교 집단</h3><p>대표 종합일간지 12개와 그 외 신문을 비교했습니다. 경제신문 3개(매일경제·한국경제·머니투데이)는 경제지의 집행 변화가 종합일간지와 다른지 살펴보기 위해, 조선·동아·한겨레는 2021년 ABC 부수 현장조사 대상 3개 신문의 변화를 살펴보기 위해 따로 비교했습니다. <a href="https://www.mediatoday.co.kr/news/articleView.html?idxno=211941" target="_blank" rel="noopener">ABC 현장조사 보도</a></p></article><article><h3>확인 결과</h3><p id="validation-note"></p><p>광고비는 원자료의 ‘광고료’ 열을 합산한 금액입니다. 수수료와 총계(VAT 포함)는 원자료 조회에서 확인할 수 있습니다.</p></article><article><h3>자료 출처</h3><p>한국언론진흥재단 정부광고 집행 내역 · 2026년 11월 30일 기준</p><a href="./data/newspaper-summary.xlsx" download>종이신문 분류·집계 자료 내려받기 (엑셀)</a><p>연도별·매체별 광고비와 집행 건수, 매체명 통합 목록, 행별 조정 내역을 담았습니다.</p></article></div></section>
 </main><footer><a href="./">전체 광고 데이터룸</a><a href="#top">맨 위로 ↑</a></footer>
-<script type="module" src="./newspaper.js?v=7"></script>
+<script type="module" src="./newspaper.js?v=8"></script>
 </body></html>
 
