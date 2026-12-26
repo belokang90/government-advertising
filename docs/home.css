@@ -1,0 +1,39 @@
+/* Main dashboard: high-contrast dark-mode colors, scoped so the other chapters retain their styles. */
+.home-page .overview-loading{display:inline-block;margin-left:10px;color:var(--green);font-weight:700;font-size:12px}
+.home-page .overview-loading[hidden]{display:none}
+.home-page .chart-card{min-width:0}
+.home-page .chart-title .unit{font-size:11px}
+.home-page .chart-index{color:#0a695d}
+:root[data-theme=dark] .home-page .lede,
+:root[data-theme=dark] .home-page .hero-note small,
+:root[data-theme=dark] .home-page .head-note,
+:root[data-theme=dark] .home-page .search-hint,
+:root[data-theme=dark] .home-page .query-row p,
+:root[data-theme=dark] .home-page .method-grid p,
+:root[data-theme=dark] .home-page .search-fields label,
+:root[data-theme=dark] .home-page .table-hint,
+:root[data-theme=dark] .home-page .result-status,
+:root[data-theme=dark] .home-page .cutoff,
+:root[data-theme=dark] .home-page .result-footer,
+:root[data-theme=dark] .home-page .chart-title .unit{color:#c1d2ca}
+:root[data-theme=dark] .home-page .metric{background:#1e322b;border:1px solid #416257;color:#f3f8f5}
+:root[data-theme=dark] .home-page .metric span,
+:root[data-theme=dark] .home-page .metric small{color:#b9d0c3}
+:root[data-theme=dark] .home-page .metric strong{color:#f4f9f6}
+:root[data-theme=dark] .home-page .secondary,
+:root[data-theme=dark] .home-page .site-chapters a{background:#263b32;color:#e5f2ec;border-color:#58756a}
+:root[data-theme=dark] .home-page .secondary:hover:not(:disabled),
+:root[data-theme=dark] .home-page .site-chapters a:hover{background:#38594c;color:#fff}
+:root[data-theme=dark] .home-page .primary{background:#146b5b;color:white;border:1px solid #52a58e}
+:root[data-theme=dark] .home-page .primary:hover:not(:disabled){background:#247f6d}
+:root[data-theme=dark] .home-page button:disabled{opacity:1;background:#1c2924;color:#aabdaf;border-color:#3e554a;cursor:not-allowed}
+:root[data-theme=dark] .home-page input::placeholder{color:#a9bdb2;opacity:1}
+:root[data-theme=dark] .home-page .hero-noise{color:#526b5f}
+:root[data-theme=dark] .home-page .chart-card{border-color:#3f544a}
+:root[data-theme=dark] .home-page .chart-index{color:#174b40;background:#bce4d6}
+:root[data-theme=dark] .home-page .chart-controls small{color:#c1d2ca}
+:root[data-theme=dark] .home-page .method-grid article{border-color:#496254}
+:root[data-theme=dark] .home-page .sort-header{color:#e1f0e7}
+:root[data-theme=dark] .home-page .search-box{border-color:#40594e}
+.home-page .metric strong,.home-page .metric span,.home-page .metric small{overflow-wrap:anywhere}
+.home-page .secondary:focus-visible,.home-page .primary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
