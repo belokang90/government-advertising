@@ -144,6 +144,8 @@ async function runSearch() {
  const f=filtersNow(),where=whereFromFilters(f);
  $('#overview-filter-status').textContent=filterLabel(f);
  $('#overview-loading').hidden=false;
+ $('#result-count').textContent='조회 중…';$('#results').querySelector('tbody').innerHTML='';
+ $('#more-results').classList.toggle('hidden',true);$('#prev-results').classList.toggle('hidden',true);
  if(busy){pendingSearch=true;$('#result-status').textContent='선택한 조건으로 갱신하고 있습니다…';return;}
  setBusy(true);
  $('#result-status').textContent='선택한 조건으로 집계 그래프와 원자료를 갱신하고 있습니다…';
