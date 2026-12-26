@@ -67,7 +67,7 @@ function renderOverview(){
  series:labels.map((label,i)=>({name:label,type:'scatter',data:extra.distribution.map((r,y)=>[y,i,r[i]]),symbolSize:v=>Math.max(23,Math.sqrt(v[2]/maximum)*48),itemStyle:{color:colors[i],opacity:.88},label:{show:true,formatter:p=>num(p.value[2]),color:'#fff',fontSize:10,fontWeight:'bold'},encode:{x:0,y:1}}))});
  composition();
  const groupMetrics=data.groups.map(metrics).reverse();
- chart('#change-chart',{...common,grid:{left:128,right:43,top:18,bottom:30},legend:{show:false},xAxis:{type:'value',axisLabel:{formatter:v=>v+'%'},splitLine:{lineStyle:{color:'#e3e8e3'}}},yAxis:{type:'category',data:groupMetrics.map(x=>x.name),axisLabel:{fontSize:10}},
+ chart('#change-chart',{...common,grid:{left:128,right:46,top:18,bottom:30},legend:{show:false},xAxis:{type:'value',min:-4,max:12,axisLabel:{formatter:v=>v+'%'},splitLine:{lineStyle:{color:'#e3e8e3'}}},yAxis:{type:'category',data:groupMetrics.map(x=>x.name),axisLabel:{fontSize:10}},
  tooltip:{trigger:'item',formatter:p=>{const m=groupMetrics[p.value[1]];return esc(m.name)+'<br><b>'+pct(m.change)+'</b><br>'+money(m.delta);}},
  series:[{type:'custom',silent:true,tooltip:{show:false},renderItem:(params,api)=>{const a=api.coord([0,api.value(1)]),b=api.coord([api.value(0),api.value(1)]);return{type:'line',shape:{x1:a[0],y1:a[1],x2:b[0],y2:b[1]},style:{stroke:api.value(0)>=0?colors[0]:colors[3],lineWidth:2}};},data:groupMetrics.map((x,i)=>[x.change,i]),encode:{x:0,y:1}},
  {name:'증감률',type:'scatter',symbolSize:10,data:groupMetrics.map((x,i)=>({value:[x.change,i],label:{position:x.change>=0?'right':'left'},itemStyle:{color:x.change>=0?colors[0]:colors[3]}})),label:{show:true,formatter:p=>pct(p.value[0]),fontWeight:'bold',fontSize:11},markLine:{symbol:'none',silent:true,label:{show:false},data:[{xAxis:0}],lineStyle:{color:'#a0aca6'}},encode:{x:0,y:1}}]});
@@ -122,9 +122,9 @@ function renderCompared(preferred){
 }
 function renderAnnualCompare(rows){
  const fee=outletMetric==='fee';
- chart('#outlet-chart',{...common,color:compareColors,grid:{left:58,right:32,top:50,bottom:34},legend:{top:0,type:'scroll'},xAxis:{...common.xAxis,data:data.years,axisLabel:{formatter:v=>v==='2021'||v===2021?'2021*':v}},yAxis:fee?wonAxis:{...common.yAxis,axisLabel:{formatter:v=>num(v)+'건'}},
+ chart('#outlet-chart',{...common,color:compareColors,grid:{left:58,right:32,top:50,bottom:34},legend:{top:0,type:'scroll'},xAxis:{...common.xAxis,data:data.years,axisLabel:{formatter:v=>v==='2021'||v===2021?'2021 전환기':v,fontSize:10}},yAxis:fee?wonAxis:{...common.yAxis,axisLabel:{formatter:v=>num(v)+'건'}},
  tooltip:{trigger:'item',formatter:p=>p.name+'년 · '+esc(p.seriesName)+'<br><b>'+(fee?money(p.value):num(p.value)+'건')+'</b>'},
- series:rows.map((r,i)=>({name:r[0],type:'line',data:fee?r[1]:r[2],symbolSize:8,lineStyle:{width:2.5},markLine:i===0?{symbol:'none',silent:true,label:{show:true,position:'insideEndTop',formatter:'ABC 전환기',fontSize:10},data:[{xAxis:2}],lineStyle:{type:'dashed',color:'#c18a43'}}:undefined}))});
+ series:rows.map((r,i)=>({name:r[0],type:'line',data:fee?r[1]:r[2],symbolSize:8,lineStyle:{width:2.5},markLine:i===0?{symbol:'none',silent:true,label:{show:false},data:[{xAxis:2}],lineStyle:{type:'dashed',color:'#c18a43'}}:undefined}))});
 }
 function renderIndexCompare(rows){
  const values=rows.flatMap(r=>metrics(r).index).filter(v=>v!=null),lo=Math.max(0,Math.floor(Math.min(100,...values)/10)*10-10),hi=Math.ceil(Math.max(100,...values)/10)*10+10;
