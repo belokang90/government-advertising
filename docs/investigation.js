@@ -7,7 +7,7 @@ const options=(all=true)=> (all?'<option value="all">전체 연도</option>':'')
 const charts=new Map(), widths=new Map();
 function graph(el,fig){
  if(!fig)return;let c=charts.get(el);if(!c){c=echarts.init(el);charts.set(el,c);}
- const base={color:colors,textStyle:{fontFamily:'Noto Sans KR, sans-serif',fontSize:11},tooltip:{backgroundColor:'#14211f',borderWidth:0,textStyle:{color:'#fff'}},legend:{top:0},grid:{left:62,right:22,top:34,bottom:35}};
+ const base={color:colors,textStyle:{fontFamily:'Noto Sans KR, sans-serif',fontSize:11},tooltip:{backgroundColor:'#14211f',borderWidth:0,textStyle:{color:'#fff'},showDelay:0,hideDelay:0,transitionDuration:0,extraCssText:'opacity:1 !important;box-shadow:0 6px 18px rgba(0,0,0,.38);z-index:9999'},legend:{top:0},grid:{left:62,right:22,top:34,bottom:35}};
  let opt={...base};
  if(fig.kind==='sankey'){
   opt.legend={show:false};opt.tooltip={...base.tooltip,trigger:'item',formatter:p=>p.dataType==='edge'?esc(p.data.source)+' → '+esc(p.data.target)+'<br>'+won(p.data.value):esc(p.name)+'<br>'+won(p.value)};
