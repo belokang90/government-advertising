@@ -7,8 +7,9 @@ Output: docs/data/regime-summary.json
 The periods, advertiser scopes, and broadcaster aliases mirror the approved
 filters in docs/regime-detail.js. The monthly mean is period total / inclusive
 calendar days * 365.2425 / 12. The factor standardizes unequal period lengths
-as a 365.2425-day year divided into 12 months. It does not change the period's
-underlying total.
+as a 365.2425-day Gregorian calendar year divided into 12 months. The value
+365.2425 is 146,097 days divided by 400 years. It does not change the
+period's underlying total.
 """
 from __future__ import annotations
 import json
@@ -89,7 +90,7 @@ def main() -> None:
         "basis_names": ["정부별 집권 기간 기준", "정부별 본예산 편성 기준"],
         "scopes": rows,
         "method": "기간 누적 집행액 ÷ 해당 기간 일수 × 365.2425 ÷ 12",
-        "formula_note": "365.2425일은 월평균을 기간 길이와 무관하게 비교하기 위한 연간 환산값이며, 이를 12로 나눠 월 기준으로 표준화합니다.",
+        "formula_note": "365.2425일은 그레고리력의 400년 평균 연 길이(146,097일 ÷ 400년)입니다. 이를 12로 나눠 월 기준으로 표준화합니다.",
     }
     target = DATA / "regime-summary.json"
     target.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
