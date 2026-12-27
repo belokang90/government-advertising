@@ -3,3 +3,49 @@
 @media(max-width:560px){.evidence-grid,.meeting-grid,.policy-grid{grid-template-columns:1fr}.policy-timeline{grid-template-columns:1fr 1fr}.research-top{gap:7px}.paper-card small{display:block;margin-left:0}}
 
 .meeting-grid .meeting-item{background:var(--panel);border:1px solid var(--line);padding:14px 16px}.meeting-item summary{cursor:pointer;display:grid;gap:6px;list-style:none}.meeting-item summary::-webkit-details-marker{display:none}.meeting-item summary:after{content:"발언 펼치기 +";color:var(--green);font-size:12px;font-weight:700}.meeting-item[open] summary:after{content:"발언 접기 −"}.meeting-item summary span{font-size:11px;color:var(--muted)}.meeting-item summary b{font-size:14px}.meeting-item blockquote{font-size:13px;line-height:1.75;margin:14px 0}.meeting-item>a{color:var(--green);font-weight:700;text-decoration:underline}
+
+
+/* Short, expandable evidence lists */
+#ann-meetings-list[data-collapsed="true"] .meeting-item:nth-child(n+5),#ad-gallery[data-collapsed="true"] figure:nth-child(n+5){display:none}
+.expand-list{margin:12px 0 24px;padding:10px 15px}
+.meeting-item{background:var(--panel);border:1px solid var(--line);padding:13px 15px}
+.meeting-item summary{cursor:pointer;display:grid;gap:5px;list-style:none}
+.meeting-item summary::-webkit-details-marker{display:none}
+.meeting-item summary span,.meeting-pair small{font-size:11px;color:var(--muted)}
+.meeting-item summary b{font-size:14px}
+.meeting-item blockquote{margin:12px 0;line-height:1.75}
+.meeting-item>a,.meeting-pair a{font-size:12px;color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.meeting-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.meeting-pair section{min-width:0;border-top:1px solid var(--line);padding-top:10px}
+.meeting-pair blockquote{font-size:13px}
+.country-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.country-card{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:start}
+.country-flag{font-size:44px;line-height:1.15}
+.country-card h3{margin-top:0}
+.policy-page .paper-note,.policy-page .policy-card p,.policy-page .policy-timeline p{font-size:calc(12px + 1pt)}
+.policy-page .policy-table{font-size:13px}
+.policy-page .policy-table td,.policy-page .policy-table th{font-size:13px}
+.policy-page .policy-table td:nth-child(2){font-size:12px}
+.policy-page .bill-author{color:var(--green);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.endnote{overflow:hidden}
+.endnote .reform-lead{font-weight:700;font-size:15px;line-height:1.7;margin:0 0 20px}
+.reform-flow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 22px}
+.reform-flow article{flex:1;min-height:90px;padding:14px;background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.reform-flow article span{font:700 11px 'DM Mono',monospace;color:var(--green)}
+.reform-flow article b{font-size:clamp(12px,1.4vw,16px);line-height:1.45}
+.reform-flow i{font-style:normal;color:var(--green);font-size:22px}
+.reform-flow .reform-end{border-color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--panel))}
+.endnote blockquote{font-size:clamp(15px,1.4vw,18px);font-weight:750;margin:15px 0 6px}
+.endnote .reform-quote{font-size:12px;color:var(--muted);margin:0 0 12px}
+:root[data-theme="dark"] .context-box{background:#1b2824;color:var(--ink)}
+:root[data-theme="dark"] .policy-card,:root[data-theme="dark"] .meeting-item,:root[data-theme="dark"] .evidence-grid figure{background:var(--panel);color:var(--ink)}
+:root[data-theme="dark"] .reform-flow article{background:#18211f;border-color:var(--line)}
+:root[data-theme="dark"] .reform-flow .reform-end{background:#1c332d;border-color:var(--green)}
+@media(max-width:720px){.meeting-pair{grid-template-columns:1fr}.reform-flow{align-items:stretch;flex-direction:column}.reform-flow i{align-self:center;transform:rotate(90deg)}.country-grid{grid-template-columns:1fr}}
+
+:root[data-theme="light"] .paper-metrics article{background:#e8eeea;color:var(--ink)}
+:root[data-theme="light"] .paper-metrics span{color:var(--muted)}
+:root[data-theme="dark"] .paper-metrics article{background:#1a2824;color:var(--ink)}
+:root[data-theme="dark"] .paper-metrics span{color:#aab6b0}
+
+.policy-page{font-size:calc(14px + 1pt)}

@@ -17,3 +17,19 @@
 .page-subnav a{padding:7px 10px;border:1px solid var(--line);color:var(--ink);font-size:11px}.page-subnav a:hover{color:var(--green);border-color:var(--green)}
 @media(max-width:850px){.topbar{height:auto;min-height:60px;padding:8px 14px;gap:12px}.topbar nav{display:flex!important;overflow:auto;gap:14px;white-space:nowrap;flex:1;font-size:11px}.page-subnav{top:60px;padding:8px 14px}.topbar .cutoff{display:none}}
 @media(max-width:560px){.topbar{flex-wrap:wrap}.topbar nav{order:3;flex-basis:100%;padding:2px 0 4px}.theme-toggle{margin-left:auto}.page-subnav{top:90px}}
+
+
+/* Light-mode references supplied by the author */
+:root[data-theme="light"] .brand-mark{width:112px;height:56px;flex:0 0 112px;background:transparent url("./media/brand-lockup-light.webp") center/contain no-repeat;border-radius:0;color:transparent;font-size:0}
+:root[data-theme="light"] .brand>span:not(.brand-mark){display:none}
+:root[data-theme="dark"] .brand-mark{width:31px;height:31px;flex:0 0 31px;background:var(--green);border-radius:50%;color:#fff;font-size:17px}
+:root[data-theme="dark"] .brand>span:not(.brand-mark){display:block}
+.home-light-title{display:none}
+:root[data-theme="light"] .home-page .hero{justify-content:center;align-items:center;min-height:300px;padding:42px 24px;background:var(--paper)}
+:root[data-theme="light"] .home-page .hero-copy,:root[data-theme="light"] .home-page .hero-note,:root[data-theme="light"] .home-page .hero-noise{display:none}
+:root[data-theme="light"] .home-page .home-light-title{display:block;width:min(100%,682px);height:auto;object-fit:contain;margin:auto}
+:root[data-theme="dark"] .home-page .home-light-title{display:none}
+:root[data-theme="dark"] .home-page .hero-copy{display:block}
+:root[data-theme="light"] .metric{background:#e8eeea;color:var(--ink)}
+:root[data-theme="light"] .metric span,:root[data-theme="light"] .metric small{color:var(--muted)}
+@media(max-width:560px){:root[data-theme="light"] .brand-mark{width:92px;height:46px;flex-basis:92px}:root[data-theme="light"] .home-page .hero{min-height:220px;padding:24px 16px}}
