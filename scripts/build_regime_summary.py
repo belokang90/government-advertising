@@ -5,9 +5,7 @@ Input: docs/data/ads-2019.parquet ... ads-2026.parquet
 Output: docs/data/regime-summary.json
 
 The periods, advertiser scopes, and broadcaster aliases mirror the approved
-filters in docs/regime-detail.js. The monthly mean is period total / inclusive calendar days * 30.436875.
-This converts each period total to a comparable one-month amount without
-changing the underlying period total.
+filters in docs/regime-detail.js. The monthly mean converts each period total to a comparable monthly amount.
 """
 from __future__ import annotations
 import json
@@ -56,7 +54,6 @@ def main() -> None:
     frame["date_key"] = frame["광고시작일"].fillna("").astype(str).str[:10].str.replace("-", "", regex=False)
     frame["network"] = frame["매체명"].fillna("").map(network)
     frame = frame[(frame["매체구분"] == "방송") & frame["network"].notna()]
-    frame = frame[frame["data_year"].astype(str) == frame["date_key"].str[:4]]
     frame["is_bank"] = frame["기관명"].fillna("").map(lambda x: bool(BANK.match(x)))
     frame["in_all"] = frame["기관분류"].isin(["국가행정기관", "공공기관"]) | frame["is_bank"]
     frame = frame[frame["in_all"]]
@@ -87,8 +84,8 @@ def main() -> None:
         "media": MEDIA,
         "basis_names": ["정부별 집권 기간 기준", "정부별 본예산 편성 기준"],
         "scopes": rows,
-        "method": "기간 총액 ÷ 집계 일수 × 30.436875",
-        "formula_note": "집계 기간이 달라도 한 달 기준으로 비교하기 위해 환산합니다. 누적 집행액 자체는 바뀌지 않습니다.",
+        "method": "기간 총액을 해당 기간의 실제 일수로 나눈 뒤 월평균으로 환산",
+        "formula_note": "정부별 비교 기간이 달라 총액과 함께 월평균 집행액을 표시합니다. 월평균 환산은 누적 집행액을 바꾸지 않습니다.",
     }
     target = DATA / "regime-summary.json"
     target.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
