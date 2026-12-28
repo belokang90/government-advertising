@@ -53,12 +53,12 @@ function populateFilters() {
   $('#suggestions').innerHTML=words.map(x=>`<option value="${escapeHtml(x)}">`).join('');
 }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-async function openDb() {
+async function openDb({silent=false}={}) {
   if (conn) return;
   if (dbOpening) return dbOpening;
   dbOpening=(async()=>{
     if (!duckdb) duckdb = await import('https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm');
-    $('#result-status').textContent='브라우저에서 분석 엔진을 준비하고 있습니다…';
+    if(!silent)$('#result-status').textContent='브라우저에서 분석 엔진을 준비하고 있습니다…';
     const bundles=duckdb.getJsDelivrBundles(); const bundle=await duckdb.selectBundle(bundles);
     const workerUrl=URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`],{type:'text/javascript'}));
     const worker=new Worker(workerUrl); db=new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(),worker);
@@ -131,4 +131,4 @@ $('#run-sql').addEventListener('click',runSql); $('#more-results').addEventListe
 document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>$('#sql-input').value=b.dataset.query));
 window.addEventListener('resize',()=>echarts.getInstanceByDom&&document.querySelectorAll('.chart').forEach(el=>echarts.getInstanceByDom(el)?.resize()));
 function ensureEcharts(){if(window.echarts)return Promise.resolve(window.echarts);return new Promise((resolve,reject)=>{const sources=['https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js','https://unpkg.com/echarts@5.6.0/dist/echarts.min.js'];let i=0;const next=()=>{if(window.echarts)return resolve(window.echarts);if(i>=sources.length)return reject(new Error('차트 라이브러리를 불러오지 못했습니다'));const script=document.createElement('script');script.src=sources[i++];script.onload=()=>window.echarts?resolve(window.echarts):next();script.onerror=next;document.head.appendChild(script)};next()})}
-fetch('./data/summary.json?v=20261230-fix2').then(r=>{if(!r.ok)throw new Error(`요약 자료 HTTP ${r.status}`);return r.json()}).then(async d=>{summary=d;baseSummary=d;setMetric();populateFilters();await ensureEcharts();charts();window.dispatchEvent(new Event('charts-ready'))}).catch(e=>{console.error('홈 요약/차트 초기화 실패',e);$('#metric-rows').textContent='자료 확인 필요';$('#metric-amount').textContent='자료 확인 필요';$('#result-status').textContent='홈 그래프 오류: '+(e?.message||'원인을 확인하지 못했습니다')});
+fetch('./data/summary.json?v=20261230-fix2').then(r=>{if(!r.ok)throw new Error(`요약 자료 HTTP ${r.status}`);return r.json()}).then(async d=>{summary=d;baseSummary=d;setMetric();populateFilters();await ensureEcharts();charts();window.dispatchEvent(new Event('charts-ready'));const warm=()=>openDb({silent:true}).catch(e=>console.warn('원자료 검색 준비 지연',e));if('requestIdleCallback'in window)requestIdleCallback(warm,{timeout:2500});else setTimeout(warm,1200)}).catch(e=>{console.error('홈 요약/차트 초기화 실패',e);$('#metric-rows').textContent='자료 확인 필요';$('#metric-amount').textContent='자료 확인 필요';$('#result-status').textContent='홈 그래프 오류: '+(e?.message||'원인을 확인하지 못했습니다')});
