@@ -38,3 +38,8 @@
 .home-page .metric strong,.home-page .metric span,.home-page .metric small{overflow-wrap:anywhere}
 .home-page .secondary:focus-visible,.home-page .primary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 
+
+/* Keep the dark-mode title on whole Korean words and give it room beside the note. */
+:root[data-theme=dark] .home-page .hero-copy{flex:1 1 68%;min-width:0;max-width:780px}
+:root[data-theme=dark] .home-page .hero-copy h1{max-width:780px;word-break:keep-all;overflow-wrap:normal}
+:root[data-theme=dark] .home-page .hero-note{flex:0 1 29%;margin-right:0}
