@@ -56,11 +56,12 @@ const evidenceLabels={'광고명 기반':'광고 제목에 창간 표시','동�
 function annView(){
  const y=$('#ann-year').value,v=ann.views[y];metrics($('#ann-metrics'),v.metrics);for(const key of ['agencies','outlets','media','flow'])graph($('#ann-'+key),v[key]);
  const years=ann.annual,labels=years.map(x=>x.year),dark=document.documentElement.dataset.theme==='dark',accent=dark?'#efd28d':'#b17a27',surface=dark?'#17231f':'#fff';
+ const highlight=(x,key)=>String(x.year)===y?{value:x[key],symbolSize:15,itemStyle:{color:accent,borderColor:surface,borderWidth:3}}:x[key];
  const annualData=years.map(x=>String(x.year)===y?{value:x.amount,itemStyle:{color:accent,borderColor:surface,borderWidth:2}}:x.amount);
  const countData=years.map(x=>String(x.year)===y?{value:x.count,symbolSize:13,itemStyle:{color:accent,borderColor:surface,borderWidth:3}}:x.count);
  graph($('#ann-annual'),{kind:'annual',labels,series:[{name:'광고비',type:'bar',data:annualData},{name:'집행 건수',type:'line',symbolSize:7,data:countData}]});
- graph($('#ann-share'),{kind:'percent',labels,series:[{name:'광고비 비중',type:'line',data:years.map(x=>x.share_amount)},{name:'건수 비중',type:'line',data:years.map(x=>x.share_count)}]});
- graph($('#ann-outlet-count'),{kind:'count',labels,series:[{name:'집행 매체 수',type:'line',data:years.map(x=>x.outlets)}]});
+ graph($('#ann-share'),{kind:'percent',labels,series:[{name:'광고비 비중',type:'line',data:years.map(x=>highlight(x,'share_amount'))},{name:'건수 비중',type:'line',data:years.map(x=>highlight(x,'share_count'))}]});
+ graph($('#ann-outlet-count'),{kind:'count',labels,series:[{name:'집행 매체 수',type:'line',data:years.map(x=>highlight(x,'outlets'))}]});
  $('#ann-annual').closest('.paper-card').querySelector('h3').textContent='연도별 창간광고 광고비·건수';
  $('#ann-share').closest('.paper-card').querySelector('h3').textContent=y==='all'?'전체 정부광고 대비 비중':y+'년 전체 정부광고 대비 비중';
  $('#ann-outlet-count').closest('.paper-card').querySelector('h3').textContent=y==='all'?'창간광고를 받은 매체 수':y+'년 창간광고 매체 수';
