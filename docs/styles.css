@@ -75,3 +75,5 @@
 @media(max-width:700px){.chapter-nav{padding:9px 16px}.chapter-nav small{max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-page .hero-years{right:5%;top:auto;bottom:8px;transform:none;font-size:27px;opacity:.75}.home-page .home-light-title{padding:32px 18px 76px;min-height:315px}.home-page .home-hero-copy{max-width:100%}}
 
 
+
+.chart-title{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.chart-title>div{display:flex;align-items:center;gap:6px;min-width:0}.chart-title h3{white-space:nowrap;font-size:clamp(11px,1.05vw,15px)}.chart-title .chart-index{flex-shrink:0}.chart-title .unit{margin-left:auto;white-space:nowrap;font-size:clamp(10px,.85vw,13px)}.topbar nav{gap:clamp(10px,1.5vw,24px)}.topbar nav a{white-space:nowrap}
