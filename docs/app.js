@@ -1,10 +1,10 @@
-import * as duckdb from 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm';
+let duckdb;
 
 const $ = (s) => document.querySelector(s);
 const fmt = new Intl.NumberFormat('ko-KR');
 const won = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
 let summary, db, conn, pageOffset = 0, currentSql = '', results = [];const resultPages=new Map();
-const color = ['#0a695d','#c5df72','#e88852','#537c99','#8ca79b','#d7b5a2','#273b38','#b7c6d2','#abbf50','#795e87'];
+const color = document.documentElement.dataset.theme === 'dark' ? ['#459d8d','#b8874e','#7999ad','#93a768','#bb806e','#91aea1','#8c83ac','#bdc5b3','#bccb66','#9e7aa3'] : ['#176f63','#a76f3d','#527a96','#788d4c','#a5614c','#78978a','#6a628a','#8798a6','#9ca845','#795e87'];
 
 function shortWon(value) {
   const v = Number(value || 0);
@@ -52,6 +52,7 @@ function populateFilters() {
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function openDb() {
   if (conn) return;
+  if (!duckdb) duckdb = await import('https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm');
   $('#result-status').textContent='브라우저에서 분석 엔진을 준비하고 있습니다…';
   const bundles=duckdb.getJsDelivrBundles(); const bundle=await duckdb.selectBundle(bundles);
   const workerUrl=URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`],{type:'text/javascript'}));
@@ -95,4 +96,4 @@ $('#sql-toggle').addEventListener('click',()=>{const panel=$('#sql-panel');panel
 $('#run-sql').addEventListener('click',runSql); $('#more-results').addEventListener('click',()=>{pageOffset+=100;showRows()});
 document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>$('#sql-input').value=b.dataset.query));
 window.addEventListener('resize',()=>echarts.getInstanceByDom&&document.querySelectorAll('.chart').forEach(el=>echarts.getInstanceByDom(el)?.resize()));
-fetch('./data/summary.json').then(r=>{if(!r.ok)throw new Error('summary.json');return r.json()}).then(d=>{summary=d;setMetric();populateFilters();charts()}).catch(()=>{ $('#metric-rows').textContent='자료 준비 중';$('#metric-amount').textContent='자료 준비 중';$('#result-status').textContent='요약 자료를 불러오지 못했습니다.' });
+fetch('./data/summary.json').then(r=>{if(!r.ok)throw new Error('summary.json');return r.json()}).then(d=>{summary=d;setMetric();populateFilters();charts();window.dispatchEvent(new Event('charts-ready'))}).catch(()=>{ $('#metric-rows').textContent='자료 준비 중';$('#metric-amount').textContent='자료 준비 중';$('#result-status').textContent='요약 자료를 불러오지 못했습니다.' });

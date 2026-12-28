@@ -1,8 +1,8 @@
 /* Main dashboard: high-contrast dark-mode colors, scoped so the other chapters retain their styles. */
-.home-page .overview-loading{display:inline-block;margin-left:10px;color:var(--green);font-weight:700;font-size:12px}
+.home-page .overview-loading{display:inline-block;margin-left:10px;color:var(--green);font-weight:700;font-size:calc(12px + 1pt)}
 .home-page .overview-loading[hidden]{display:none}
 .home-page .chart-card{min-width:0}
-.home-page .chart-title .unit{font-size:11px}
+.home-page .chart-title .unit{font-size:calc(11px + 1pt)}
 .home-page .chart-index{color:#0a695d}
 :root[data-theme=dark] .home-page .lede,
 :root[data-theme=dark] .home-page .hero-note small,
@@ -37,3 +37,4 @@
 :root[data-theme=dark] .home-page .search-box{border-color:#40594e}
 .home-page .metric strong,.home-page .metric span,.home-page .metric small{overflow-wrap:anywhere}
 .home-page .secondary:focus-visible,.home-page .primary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
