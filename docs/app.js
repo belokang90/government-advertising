@@ -25,7 +25,6 @@ function setMetric() {
   $('#metric-rows').textContent = fmt.format(summary.rows) + '건';
   $('#metric-amount').textContent = koreanWon(summary.years.reduce((a, d) => a + d.amount, 0));
   $('#cutoff').textContent = `자료 기준 ${summary.source_cutoff}`;
-  $('#build-date').textContent = `데이터 변환 ${summary.built_at.slice(0,10)}`;
 }
 function optionBase() { return {animationDuration:650, textStyle:{fontFamily:"'Noto Sans KR', sans-serif",color:'#52615d'}, tooltip:{trigger:'item',backgroundColor:'#14211f',borderWidth:0,textStyle:{color:'#fff',fontSize:11},formatter:p=>`${p.name}<br><b>${koreanWon(p.value)}</b>${p.percent!=null?` · ${p.percent}%`:''}`}}; }
 function line(el, labels, values, unit='조 원') { const c=echarts.init(el); c.setOption({...optionBase(),grid:{left:42,right:16,top:18,bottom:27},xAxis:{type:'category',data:labels,axisLine:{lineStyle:{color:'#cbd5ce'}},axisTick:{show:false},axisLabel:{fontSize:10}},yAxis:{type:'value',axisLabel:{fontSize:9,formatter:v=>v+unit},splitLine:{lineStyle:{color:'#edf1ed'}}},tooltip:{...optionBase().tooltip,formatter:p=>`${p.name}년<br><b>${koreanWon(Math.round(Number(p.value)*1e12))}</b>`},series:[{type:'line',data:values,smooth:.32,symbolSize:7,lineStyle:{width:3,color:color[0]},itemStyle:{color:color[0]},areaStyle:{color:'rgba(10,105,93,.08)'}}]}); c.on('click',p=>{const year=Number(p.name||p.axisValue||labels[p.dataIndex]);if(!year)return;$('#year-filter').value=String(year);runSearch().then(()=>{location.hash='explore';$('#result-status').scrollIntoView({behavior:'smooth',block:'center'});});}); }
