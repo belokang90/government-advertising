@@ -11,7 +11,7 @@ function graph(el,fig){
  let opt={...base};
  if(fig.kind==='sankey'){
   opt.legend={show:false};opt.tooltip={...base.tooltip,trigger:'item',formatter:p=>p.dataType==='edge'?esc(p.data.source)+' → '+esc(p.data.target)+'<br>'+won(p.data.value):esc(p.name)+'<br>'+won(p.value)};
-  opt.series=[{type:'sankey',data:fig.nodes,links:fig.links,top:18,bottom:18,left:12,right:110,nodeWidth:14,nodeGap:10,emphasis:{focus:'adjacency'},lineStyle:{color:'gradient',opacity:.45},label:{fontSize:10}}];
+  opt.series=[{type:'sankey',data:fig.nodes,links:fig.links,top:18,bottom:18,left:12,right:110,nodeWidth:14,nodeGap:10,emphasis:{focus:'adjacency'},lineStyle:{color:'gradient',opacity:.45},label:{fontSize:12,color:document.documentElement.dataset.theme==='dark'?'#e8eeec':'#26322f',textBorderColor:document.documentElement.dataset.theme==='dark'?'#14211f':'#f4f6f2',textBorderWidth:2}}];
  }else if(fig.kind==='pie'||fig.kind==='evidence'){
   opt.legend=fig.kind==='evidence'?{show:false}:{bottom:0,type:'scroll',textStyle:{fontSize:10}};opt.tooltip={...base.tooltip,trigger:'item',formatter:p=>esc(p.name)+'<br><b>'+(fig.kind==='evidence'?num(p.value)+'건':won(p.value))+'</b><br>'+num(p.percent)+'%'};
   opt.series=fig.series.map(s=>({...s,radius:['38%','67%'],center:['50%','42%'],label:{show:false},emphasis:{label:{show:true,formatter:'{b}',fontSize:10}}}));
