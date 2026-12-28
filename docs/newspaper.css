@@ -66,3 +66,5 @@
 .paper-page .paper-hero>.paper-intro-line{max-width:none;white-space:nowrap;font-size:clamp(12px,1.1vw,15px);letter-spacing:-.025em;line-height:1.6}
 .paper-page .paper-hero>.paper-period-note{max-width:none;margin:7px 0 0;color:var(--muted);font-size:calc(11px + 1pt);line-height:1.55}
 @media(max-width:700px){.paper-page .paper-hero>.paper-intro-line{white-space:normal}}
+
+#p2019,#p2025{white-space:nowrap;font-size:clamp(14px,1.65vw,26px)}
