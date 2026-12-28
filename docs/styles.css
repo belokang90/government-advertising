@@ -20,9 +20,9 @@
 
 
 /* Light-mode references supplied by the author */
-:root[data-theme="light"] .brand-mark{width:40px;height:40px;flex:0 0 40px;background:transparent url("./media/brand-g-data-news.webp") center/contain no-repeat;border-radius:50%;color:transparent;font-size:0}
-:root[data-theme="light"] .brand>span:not(.brand-mark){display:block}
-:root[data-theme="dark"] .brand-mark{width:40px;height:40px;flex:0 0 40px;background:transparent url("./media/brand-g-data-news.webp") center/contain no-repeat;border-radius:50%;color:transparent;font-size:0}
+:root[data-theme="light"] .brand-mark{width:126px;height:50px;flex:0 0 126px;background:transparent url("./media/brand-lockup-light.webp") center/contain no-repeat;border-radius:0;color:transparent;font-size:0}
+:root[data-theme="light"] .brand>span:not(.brand-mark){display:none}
+:root[data-theme="dark"] .brand-mark{width:40px;height:40px;flex:0 0 40px;background:transparent url("./media/brand-g-icon.png") center/contain no-repeat;border-radius:50%;color:transparent;font-size:0}
 :root[data-theme="dark"] .brand>span:not(.brand-mark){display:block}
 .home-light-title{display:none}
 :root[data-theme="light"] .home-page .hero{justify-content:center;align-items:center;min-height:300px;padding:42px 24px;background:var(--paper)}
@@ -32,7 +32,7 @@
 :root[data-theme="dark"] .home-page .hero-copy{display:block}
 :root[data-theme="light"] .metric{background:#e8eeea;color:var(--ink)}
 :root[data-theme="light"] .metric span,:root[data-theme="light"] .metric small{color:var(--muted)}
-@media(max-width:560px){:root[data-theme="light"] .brand-mark{width:36px;height:36px;flex-basis:36px}:root[data-theme="light"] .home-page .hero{min-height:220px;padding:24px 16px}}
+@media(max-width:560px){:root[data-theme="light"] .brand-mark{width:110px;height:44px;flex-basis:110px}:root[data-theme="light"] .home-page .hero{min-height:220px;padding:24px 16px}}
 :root{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 :root[data-theme=light] .home-page .hero{justify-content:center;text-align:center}
