@@ -21,7 +21,7 @@
 
 /* Light-mode references supplied by the author */
 :root[data-theme="light"] .brand>span:not(.brand-mark){display:block;color:var(--ink)}
-:root[data-theme="dark"] .brand-mark{width:40px;height:40px;flex:0 0 40px;background:transparent url("./media/brand-g-icon.png") center/contain no-repeat;border-radius:50%;color:transparent;font-size:0}
+:root[data-theme="dark"] .brand-mark{width:40px;height:40px;flex:0 0 40px;background:transparent url("./media/brand-g-approved.svg") center/contain no-repeat;border-radius:50%;color:transparent;font-size:0}
 :root[data-theme="dark"] .brand>span:not(.brand-mark){display:block}
 .home-light-title{display:none}
 :root[data-theme="light"] .home-page .hero{justify-content:center;align-items:center;min-height:300px;padding:42px 24px;background:var(--paper)}
@@ -52,8 +52,8 @@
 
 
 /* Consistent page navigation and approved brand assets. */
-.brand-mark{width:40px;height:40px;flex:0 0 40px;background:transparent url("./media/brand-g-icon.png") center/contain no-repeat;border-radius:50%;color:transparent;font-size:0}
-:root[data-theme="light"] .brand-mark{width:40px;height:40px;flex:0 0 40px;background-image:url("./media/brand-g-icon.png");border-radius:50%}
+.brand-mark{width:40px;height:40px;flex:0 0 40px;background:transparent url("./media/brand-g-approved.svg") center/contain no-repeat;border-radius:50%;color:transparent;font-size:0}
+:root[data-theme="light"] .brand-mark{width:40px;height:40px;flex:0 0 40px;background-image:url("./media/brand-g-approved.svg");border-radius:50%}
 :root[data-theme="light"] .brand>span:not(.brand-mark){display:block;color:var(--ink)}
 :root[data-theme="dark"] .brand>span:not(.brand-mark){display:block}
 .chapter-nav{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 34px;color:var(--ink);font-size:calc(12px + 1pt)}
@@ -62,8 +62,8 @@
 .chapter-nav small{color:var(--muted);font-size:calc(10px + 1pt)}.chapter-nav-bottom{border-top:1px solid var(--line);margin-top:36px;margin-bottom:12px}
 .home-page .hero{background:var(--paper)}
 .home-page .home-light-title{position:relative;display:none;width:min(100%,1020px);min-height:330px;isolation:isolate;align-items:center;justify-content:center;padding:55px 32px}
-.home-page .home-hero-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.42}
-.home-page .home-light-title:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(244,246,242,.94),rgba(244,246,242,.72) 45%,rgba(244,246,242,.94));z-index:-1}
+.home-page .home-hero-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.94}
+.home-page .home-light-title:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(244,246,242,.24),rgba(244,246,242,.43) 45%,rgba(244,246,242,.24));z-index:-1}
 .home-page .home-hero-copy{width:min(100%,700px);text-align:center}
 .home-page .hero-years{position:absolute;right:5%;top:50%;transform:translateY(-50%);font:700 clamp(30px,4vw,56px)/.9 'DM Mono',monospace;color:#315a50;letter-spacing:-.1em;text-align:center}
 .home-page .hero-years span{font-size:.65em;color:#719287}
