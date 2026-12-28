@@ -26,7 +26,7 @@ def composition_fig(rows,field):
     return {'kind':'pie','series':[series('광고료','pie',[{'name':str(n),'value':int(v)} for n,v in g.items() if v>0])]}
 def flow_fig(rows):
     g=rows.groupby(['기관분류','매체구분'],dropna=False)['광고료'].sum()
-    links=[{'source':'기관 · '+str(a),'target':'매체 · '+str(m),'value':int(v)} for (a,m),v in g.items() if v>0]
+    links=[{'source':str(a),'target':str(m),'value':int(v)} for (a,m),v in g.items() if v>0]
     names=sorted({edge[k] for edge in links for k in ('source','target')})
     return {'kind':'sankey','nodes':[{'name':n} for n in names],'links':links}
 def totals(rows):
