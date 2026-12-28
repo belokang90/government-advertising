@@ -180,7 +180,7 @@ async function loadRaw(){
 }
 // Each distribution bubble uses the same positive-ad-fee bands as the Python aggregate.
 const bands=[[0,1e7],[1e7,5e7],[5e7,1e8],[1e8,5e8],[5e8,Infinity]];
-let bandRows=[],bandShown=[],bandPage=0;
+let bandRows=[],bandShown=[],bandPage=0,bandSort='fee',bandDir=-1;
 function setupBand(){
  $('#band-year').innerHTML=data.years.map((y,i)=>'<option value="'+i+'" '+(y===2025?'selected':'')+'>'+y+'년</option>').join('');
  $('#band-range').innerHTML=data.extra_figures.distribution_labels.map((n,i)=>'<option value="'+i+'" '+(i===4?'selected':'')+'>'+esc(n)+'</option>').join('');
@@ -197,8 +197,9 @@ function openBand(y,b,scroll=false){
 }
 function renderBand(){
  const q=$('#band-search').value.trim().toLowerCase();
- bandShown=bandRows.filter(r=>r.name.toLowerCase().includes(q));const last=Math.max(0,Math.ceil(bandShown.length/25)-1);bandPage=Math.max(0,Math.min(last,bandPage));
+ bandShown=bandRows.filter(r=>r.name.toLowerCase().includes(q)).sort((a,b)=>bandDir*(typeof a[bandSort]==='string'?a[bandSort].localeCompare(b[bandSort],'ko'):a[bandSort]-b[bandSort]));const last=Math.max(0,Math.ceil(bandShown.length/25)-1);bandPage=Math.max(0,Math.min(last,bandPage));
  table($('#band-table'),['순위','신문명','광고비','집행 건수'],bandShown.slice(bandPage*25,bandPage*25+25).map(r=>[r.rank,r.name,money(r.fee),num(r.count)]));
+ $('#band-table').querySelectorAll('th').forEach((th,i)=>{const k=['rank','name','fee','count'][i],b=document.createElement('button');b.type='button';b.className='sort-header';b.textContent=th.textContent+' '+(bandSort===k?(bandDir===1?'▲':'▼'):'↕');th.replaceChildren(b);b.onclick=()=>{bandDir=bandSort===k?-bandDir:1;bandSort=k;bandPage=0;renderBand()}});
  $('#band-count').textContent=num(bandShown.length)+'개 신문'+(q?' (전체 '+num(bandRows.length)+'개 중)':'');
  $('#band-page').textContent=bandShown.length?num(bandPage*25+1)+'–'+num(Math.min(bandShown.length,(bandPage+1)*25))+' / '+num(bandShown.length):'0개';
  $('#band-prev').disabled=bandPage===0;$('#band-next').disabled=bandPage>=last;
