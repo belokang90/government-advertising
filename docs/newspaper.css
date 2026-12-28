@@ -56,3 +56,8 @@
 .band-results .paper-pagination{padding-bottom:0}
 @media(max-width:650px){.band-controls label{flex:1 1 130px}.band-controls input,.band-controls select{width:100%;min-width:0}.band-controls button{flex:1 1 auto;justify-content:center}.band-results{padding:12px 10px;scroll-margin-top:130px}.band-heading h4{font-size:calc(17px + 1pt)}}
 
+
+/* Source cards: consistent interior spacing in both themes. */
+.paper-page .paper-method article{box-sizing:border-box;min-width:0;padding:20px 24px;border:1px solid var(--line);background:var(--panel)}
+.paper-page .paper-method article h3{margin:0 0 12px}.paper-page .paper-method article p:last-child{margin-bottom:0}.paper-page #raw-outlet{max-width:min(360px,80vw)}
+@media(max-width:560px){.paper-page .paper-method article{padding:16px 18px}}
