@@ -53,7 +53,18 @@ function quote(v){return "'"+String(v).replaceAll("'","''")+"'";}
 async function connect(){if(connection)return;const bundle=await duckdb.selectBundle(duckdb.getJsDelivrBundles());const worker=new Worker(URL.createObjectURL(new Blob(['importScripts("'+bundle.mainWorker+'");'],{type:'text/javascript'})));db=new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(),worker);await db.instantiate(bundle.mainModule,bundle.pthreadWorker);connection=await db.connect();}
 async function getMembers(y){if(!membershipCache.has(y)){const r=await fetch('data/anniversary-'+y+'.json');if(!r.ok)throw Error('창간광고 판정 목록 다운로드 실패');membershipCache.set(y,await r.json());}return membershipCache.get(y);}
 const evidenceLabels={'광고명 기반':'광고 제목에 창간 표시','동일 집행 추정':'같은 시기 집행 내용 비교','시안 대조 추정':'확보한 광고 지면 비교','시안 대조 A 승인':'지면 대조 후 사용자 확인'};
-function annView(){const y=$('#ann-year').value,v=ann.views[y];metrics($('#ann-metrics'),v.metrics);for(const key of ['agencies','outlets','media','flow'])graph($('#ann-'+key),v[key]);const trend=y==='all',years=trend?ann.annual:ann.annual.filter(x=>String(x.year)===y);const labels=years.map(x=>x.year);graph($('#ann-annual'),{kind:'annual',labels,series:[{name:'광고비',type:'bar',data:years.map(x=>x.amount)},{name:'집행 건수',type:'line',data:years.map(x=>x.count)}]});graph($('#ann-share'),{kind:'percent',labels,series:[{name:'광고비 비중',type:'line',data:years.map(x=>x.share_amount)},{name:'건수 비중',type:'line',data:years.map(x=>x.share_count)}]});graph($('#ann-outlet-count'),{kind:'count',labels,series:[{name:'집행 매체 수',type:'line',data:years.map(x=>x.outlets)}]});$('#ann-annual').closest('.paper-card').querySelector('h3').textContent=trend?'연도별 창간광고 광고비·건수':y+'년 창간광고 광고비·건수';$('#ann-share').closest('.paper-card').querySelector('h3').textContent=trend?'전체 정부광고 대비 비중':y+'년 전체 정부광고 대비 비중';$('#ann-outlet-count').closest('.paper-card').querySelector('h3').textContent=trend?'창간광고를 받은 매체 수':y+'년 창간광고 매체 수';}
+function annView(){
+ const y=$('#ann-year').value,v=ann.views[y];metrics($('#ann-metrics'),v.metrics);for(const key of ['agencies','outlets','media','flow'])graph($('#ann-'+key),v[key]);
+ const years=ann.annual,labels=years.map(x=>x.year),dark=document.documentElement.dataset.theme==='dark',accent=dark?'#efd28d':'#b17a27',surface=dark?'#17231f':'#fff';
+ const annualData=years.map(x=>String(x.year)===y?{value:x.amount,itemStyle:{color:accent,borderColor:surface,borderWidth:2}}:x.amount);
+ const countData=years.map(x=>String(x.year)===y?{value:x.count,symbolSize:13,itemStyle:{color:accent,borderColor:surface,borderWidth:3}}:x.count);
+ graph($('#ann-annual'),{kind:'annual',labels,series:[{name:'광고비',type:'bar',data:annualData},{name:'집행 건수',type:'line',symbolSize:7,data:countData}]});
+ graph($('#ann-share'),{kind:'percent',labels,series:[{name:'광고비 비중',type:'line',data:years.map(x=>x.share_amount)},{name:'건수 비중',type:'line',data:years.map(x=>x.share_count)}]});
+ graph($('#ann-outlet-count'),{kind:'count',labels,series:[{name:'집행 매체 수',type:'line',data:years.map(x=>x.outlets)}]});
+ $('#ann-annual').closest('.paper-card').querySelector('h3').textContent='연도별 창간광고 광고비·건수';
+ $('#ann-share').closest('.paper-card').querySelector('h3').textContent=y==='all'?'전체 정부광고 대비 비중':y+'년 전체 정부광고 대비 비중';
+ $('#ann-outlet-count').closest('.paper-card').querySelector('h3').textContent=y==='all'?'창간광고를 받은 매체 수':y+'년 창간광고 매체 수';
+}
 async function annSearch(reset=true){
  if(!ann||annBusy)return;annBusy=true;$('#ann-search-btn').disabled=true;$('#ann-prev').disabled=true;$('#ann-next').disabled=true;$('#ann-status').textContent='선택한 조건으로 원자료를 검색하고 있습니다…';
  try{
