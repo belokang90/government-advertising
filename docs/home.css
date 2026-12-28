@@ -69,3 +69,6 @@
   .home-page .home-main-links{gap:8px}
   .home-page .home-hero-actions .site-chapters{gap:6px}
 }
+
+/* Override the previous theme-specific hero padding so the approved banner begins directly below the page navigation. */
+:root[data-theme=light] .home-page .hero,:root[data-theme=dark] .home-page .hero{display:block;width:100%;max-width:none;min-height:0;margin:0;padding:0;overflow:visible}
