@@ -128,9 +128,9 @@ function renderCompared(preferred){
  $('#selected-name').textContent=rows.length===1?rows[0][0]:rows.length?rows.length+'개 신문 비교':'신문을 선택하세요';
  $('#selected-note').textContent=rows.length===1?'이후 연평균 광고비: '+money(ms[0].b[2])+' · 이전 대비 '+pct(ms[0].change):rows.length?rows.map(r=>r[0]).join(' · '):'';
  const current=preferred||selected?.[0];
- selected=rows.find(r=>r[0]===current)||rows[0]||null;
- $('#raw-outlet').innerHTML=rows.map(r=>'<option value="'+esc(r[0])+'" '+(selected===r?'selected':'')+'>'+esc(r[0])+'</option>').join('');
- $('#raw-load').disabled=!selected;
+ selected=data.outlets.find(r=>r[0]===current)||rows[0]||null;
+ $('#raw-outlet').innerHTML='<option value="">신문 선택</option>'+[...data.outlets].sort((a,b)=>a[0].localeCompare(b[0],'ko')).map(r=>'<option value="'+esc(r[0])+'" '+(selected===r?'selected':'')+'>'+esc(r[0])+'</option>').join('');
+ $('#raw-outlet').value=selected?.[0]||'';$('#raw-load').disabled=!selected;
  if(rows.length){
   renderAnnualCompare(rows);renderIndexCompare(rows);
   table($('#selected-table'),['신문명','연도','광고비','건수','건당 광고비'],rows.flatMap((r,i)=>data.years.map((y,j)=>[r[0],y,money(ms[i].a[j]),num(ms[i].n[j]),money(ms[i].per_year[j])])));
@@ -218,7 +218,7 @@ $('#outlet-search').oninput=()=>data&&getListing();$('#outlet-scope').onchange=(
 $('#clear-outlet').onclick=()=>{$('#outlet-search').value='';$('#outlet-scope').value='all';getListing();};
 $('#outlet-prev').onclick=()=>{if(page>0){page--;renderList();}};$('#outlet-next').onclick=()=>{if((page+1)*50<listing.length){page++;renderList();}};
 $('#compare-clear').onclick=()=>{if(rawBusy)return;compared=[];renderCompared();};$('#compare-go').onclick=()=>$('#outlet-profile').scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('[data-outlet-metric]').forEach(b=>b.onclick=()=>{outletMetric=b.dataset.outletMetric;document.querySelectorAll('[data-outlet-metric]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(compared.length)renderAnnualCompare(compared.map(n=>data.outlets.find(r=>r[0]===n)));});
-$('#raw-load').onclick=()=>{rawOffset=0;loadRaw();};$('#raw-year').onchange=resetRaw;$('#raw-outlet').onchange=()=>{if(rawBusy)return;selected=data.outlets.find(r=>r[0]===$('#raw-outlet').value);resetRaw();};$('#raw-prev').onclick=()=>{if(!rawBusy&&rawOffset>0){rawOffset-=100;loadRaw();}};$('#raw-next').onclick=()=>{if(!rawBusy&&rawOffset+100<rawTotal){rawOffset+=100;loadRaw();}};
+$('#raw-load').onclick=()=>{rawOffset=0;loadRaw();};$('#raw-year').onchange=resetRaw;$('#raw-outlet').onchange=()=>{if(rawBusy)return;selected=data.outlets.find(r=>r[0]===$('#raw-outlet').value)||null;$('#raw-load').disabled=!selected;resetRaw();};$('#raw-prev').onclick=()=>{if(!rawBusy&&rawOffset>0){rawOffset-=100;loadRaw();}};$('#raw-next').onclick=()=>{if(!rawBusy&&rawOffset+100<rawTotal){rawOffset+=100;loadRaw();}};
 let lastDark=isDark();window.addEventListener('resize',()=>{if(lastDark!==isDark()){lastDark=isDark();chartOptions.forEach((option,id)=>setChart(id,option));}instances.forEach(c=>c.resize());});
 fetch('./data/newspaper.json?v=20261226-dot').then(r=>{if(!r.ok)throw Error('집계 파일을 읽지 못했습니다.');return r.json();}).then(d=>{data=d;$('#paper-status').textContent='원본 대조 완료 · 1,249개 매체';$('#raw-year').innerHTML=data.years.map(y=>'<option '+(y===2025?'selected ':'')+'value="'+y+'">'+y+'년</option>').join('');$('#validation-note').textContent='2019~2025년 1,249개 신문, 508,301건을 원자료와 대조했습니다.';setupBand();renderOverview();getListing();renderCompared();}).catch(e=>$('#paper-status').textContent='자료 로딩 오류: '+e.message);
 
