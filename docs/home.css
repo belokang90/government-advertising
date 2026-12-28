@@ -72,3 +72,22 @@
 
 /* Override the previous theme-specific hero padding so the approved banner begins directly below the page navigation. */
 :root[data-theme=light] .home-page .hero,:root[data-theme=dark] .home-page .hero{display:block;width:100%;max-width:none;min-height:0;margin:0;padding:0;overflow:visible}
+
+/* Dark hero typography follows the approved light title: strong weight and an italic second line. */
+.home-page .home-hero-dark{display:none;position:relative;width:100%;aspect-ratio:2022/778;overflow:hidden}
+.home-page .home-hero-dark-art{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill}
+.home-page .home-dark-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.8% 17% 3%;pointer-events:none}
+.home-page .home-dark-years{margin:0 0 clamp(8px,1.4vw,20px);color:#efd28d;font:italic 800 clamp(20px,3.5vw,54px)/1.05 'Noto Serif KR',serif;letter-spacing:-.035em}
+.home-page .home-dark-title{margin:0;color:#f7f7f1;font:800 clamp(26px,5.1vw,78px)/1.12 'Noto Sans KR',sans-serif;letter-spacing:-.065em;word-break:keep-all}
+.home-page .home-dark-title em{display:inline-block;margin-top:.02em;color:#80cdb1;font:italic 800 clamp(29px,5.3vw,82px)/1.14 'Noto Serif KR',serif;letter-spacing:-.055em;transform:skewX(-5deg)}
+:root[data-theme=dark] .home-page .home-hero-dark{display:block}
+.home-page .site-chapters{flex:1;justify-content:flex-end}
+.home-page .site-chapters a{min-width:0;text-align:center;justify-content:center}
+@media(max-width:700px){
+  .home-page .home-dark-copy{padding:2% 7% 4%}
+  .home-page .home-dark-years{font-size:clamp(17px,5vw,26px);margin-bottom:7px}
+  .home-page .home-dark-title{font-size:clamp(25px,6.2vw,44px)}
+  .home-page .home-dark-title em{font-size:clamp(27px,6.5vw,47px)}
+  .home-page .home-hero-actions .site-chapters{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .home-page .home-hero-actions .site-chapters a{padding:8px 4px;font-size:12px}
+}
