@@ -91,3 +91,11 @@
   .home-page .home-hero-actions .site-chapters{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .home-page .home-hero-actions .site-chapters a{padding:8px 4px;font-size:12px}
 }
+/* Keep chart headings and units on one line; the inline money unit matches its heading. */
+.home-page .chart-title{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.home-page .chart-title>div{display:flex;align-items:center;gap:8px;min-width:0}
+.home-page .chart-title h3{white-space:nowrap;flex:0 0 auto}
+.home-page .chart-unit-inline{font:inherit;white-space:nowrap;letter-spacing:inherit;color:inherit}
+.home-page .chart-title .unit{margin-left:auto;text-align:right;white-space:nowrap;flex:0 0 auto}
+.home-page .search-results[hidden]{display:none!important}
+@media(max-width:560px){.home-page .chart-title{gap:5px}.home-page .chart-title>div{gap:5px}.home-page .chart-title h3{font-size:13px}.home-page .chart-title .unit{font-size:10px}}
