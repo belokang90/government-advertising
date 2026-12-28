@@ -61,3 +61,8 @@
 .paper-page .paper-method article{box-sizing:border-box;min-width:0;padding:20px 24px;border:1px solid var(--line);background:var(--panel)}
 .paper-page .paper-method article h3{margin:0 0 12px}.paper-page .paper-method article p:last-child{margin-bottom:0}.paper-page #raw-outlet{max-width:min(360px,80vw)}
 @media(max-width:560px){.paper-page .paper-method article{padding:16px 18px}}
+
+/* Keep the comparison summary on one line on desktop and explain the 2026 cutoff beneath it. */
+.paper-page .paper-hero>.paper-intro-line{max-width:none;white-space:nowrap;font-size:clamp(12px,1.1vw,15px);letter-spacing:-.025em;line-height:1.6}
+.paper-page .paper-hero>.paper-period-note{max-width:none;margin:7px 0 0;color:var(--muted);font-size:calc(11px + 1pt);line-height:1.55}
+@media(max-width:700px){.paper-page .paper-hero>.paper-intro-line{white-space:normal}}
